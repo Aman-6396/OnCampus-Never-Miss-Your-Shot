@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Logo } from '../../assets/Logo.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { sendRegistrationCode } from '../../services/authApi.js';
 import './Login.css';
 
 export default function LoginPage() {
@@ -10,12 +9,9 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [accountType, setAccountType] = useState('student');
-  const [form, setForm] = useState({ name: '', email: '', password: '', mobileNumber: '', otp: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
-  const [otpMessage, setOtpMessage] = useState('');
-  const [otpSentFor, setOtpSentFor] = useState('');
   const [busy, setBusy] = useState(false);
-  const [otpBusy, setOtpBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
@@ -25,35 +21,13 @@ export default function LoginPage() {
   if (user?.role === 'admin') return null;
   if (user) return <Navigate to="/portal/calendar" replace />;
 
-  const requestOtp = async () => {
-    setError('');
-    setOtpMessage('');
-    if (!form.email.trim() || !form.mobileNumber.trim()) {
-      setError('Enter your college email and mobile number first.');
-      return;
-    }
-    setOtpBusy(true);
-    try {
-      const result = await sendRegistrationCode(form.email.trim(), form.mobileNumber.trim());
-      setOtpSentFor(form.mobileNumber.trim());
-      setForm((current) => ({ ...current, otp: '' }));
-      setOtpMessage(result.delivery === 'console'
-        ? `Local demo code: ${result.demoCode}. It expires in 5 minutes.`
-        : 'Verification code sent by SMS. It expires after 10 minutes.');
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setOtpBusy(false);
-    }
-  };
-
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
     setError('');
     try {
       const signedIn = mode === 'register'
-        ? await signUp(form.name.trim(), form.email.trim(), form.password, form.mobileNumber.trim(), form.otp.trim())
+        ? await signUp(form.name.trim(), form.email.trim(), form.password)
         : await signIn(form.email.trim(), form.password);
       if (signedIn.role !== accountType) {
         await signOut();
@@ -120,27 +94,6 @@ export default function LoginPage() {
             onChange={(e) => setForm({ ...form, email: e.target.value })}
           />
 
-          {mode === 'register' && <>
-            <label htmlFor="mobileNumber">Mobile number</label>
-            <div className="oc-login__otp-row">
-              <input id="mobileNumber" type="tel" autoComplete="tel" inputMode="tel" required
-                placeholder="+919876543210" value={form.mobileNumber}
-                onChange={(e) => {
-                  const mobileNumber = e.target.value;
-                  setForm({ ...form, mobileNumber, otp: mobileNumber === otpSentFor ? form.otp : '' });
-                  if (mobileNumber !== otpSentFor) { setOtpSentFor(''); setOtpMessage(''); }
-                }} />
-              <button className="oc-login__otp-button" type="button" onClick={requestOtp} disabled={otpBusy || busy}>
-                {otpBusy ? 'Sending…' : otpSentFor ? 'Resend code' : 'Send code'}
-              </button>
-            </div>
-            <label htmlFor="otp">SMS verification code</label>
-            <input id="otp" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{4,10}"
-              maxLength={10} required value={form.otp}
-              onChange={(e) => setForm({ ...form, otp: e.target.value.replace(/\D/g, '') })} />
-            {otpMessage && <p className="oc-login__otp-message" role="status">{otpMessage}</p>}
-          </>}
-
           <label htmlFor="password">Password</label>
           <div className="oc-login__password-wrap">
             <input
@@ -163,7 +116,7 @@ export default function LoginPage() {
 
           {error && <p className="oc-login__error" role="alert">{error}</p>}
 
-          <button type="submit" className="oc-btn oc-btn--primary oc-login__submit" disabled={busy || otpBusy || (mode === 'register' && otpSentFor !== form.mobileNumber.trim())}>
+          <button type="submit" className="oc-btn oc-btn--primary oc-login__submit" disabled={busy}>
             {busy ? 'Please wait' : mode === 'login' ? 'Sign in' : 'Create account'}
           </button>
 

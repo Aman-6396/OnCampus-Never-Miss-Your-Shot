@@ -23,11 +23,11 @@ export function AuthProvider({ children }) {
     return u;
   }, []);
 
-  const signUp = useCallback(async (name, email, password, mobileNumber, otp) => {
-    const u = await authApi.register(name, email, password, mobileNumber, otp);
-    setUser(u);
-    return u;
-  }, []);
+  const signUp = useCallback(async (name, email, password) => {
+  const u = await authApi.register(name, email, password);
+  setUser(u);
+  return u;
+}, []);
 
   const signOut = useCallback(() => {
     authApi.logout();

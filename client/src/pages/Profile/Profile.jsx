@@ -241,7 +241,6 @@ export default function ProfilePage() {
     if (!String(form.firstName || '').trim()) errors.firstName = 'Enter your first name.';
     if (!String(form.lastName || '').trim()) errors.lastName = 'Enter your last name.';
     if (!String(form.email || '').trim()) errors.email = 'Your account email is missing.';
-    if (!String(form.phone || '').trim()) errors.phone = 'Enter your phone number.';
     if (!String(form.rollNumber || '').trim()) errors.rollNumber = 'Enter your enrollment number.';
     if (form.cgpa === '' || form.cgpa == null || !Number.isFinite(Number(form.cgpa)) || Number(form.cgpa) < 0 || Number(form.cgpa) > 10) errors.cgpa = 'Enter your college CGPA from 0 to 10.';
     if (!Number.isInteger(Number(form.batchYear)) || Number(form.batchYear) < 2024 || Number(form.batchYear) > 2028) errors.batchYear = 'Choose your passing batch from 2024 to 2028.';
@@ -372,8 +371,7 @@ export default function ProfilePage() {
         <h2 id="p-personal">Personal details</h2>
         <div className="oc-profile__grid">
           <Field {...fp} label="First name" name="firstName" required error={validationErrors.firstName} />
-          <Field {...fp} label="Last name" name="lastName" required error={validationErrors.lastName} />
-          <Field {...fp} label="Phone" name="phone" type="tel" required readOnly={profile.phoneVerified} error={validationErrors.phone} />
+          <Field {...fp} label="Last name" name="lastName" required error={validationErrors.lastName} /><Field {...fp} label="Phone (Optional)" name="phone" type="tel" error={validationErrors.phone} />
           <Field {...fp} label="Email" name="email" type="email" required readOnly error={validationErrors.email} />
           <Field {...fp} label="Enrollment number" name="rollNumber" inputMode="numeric" pattern="[0-9]*" required error={validationErrors.rollNumber} />
           <Field {...fp} label="Batch year" name="batchYear" options={BATCH_OPTIONS} required error={validationErrors.batchYear} />
