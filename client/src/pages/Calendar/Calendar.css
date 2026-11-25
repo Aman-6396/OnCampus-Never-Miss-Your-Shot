@@ -1,0 +1,60 @@
+.oc-calendar { max-width: 1280px; }
+.oc-calendar__head { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
+.oc-calendar__head > div { flex: 1 1 380px; }
+
+
+.oc-calendar__bar {
+  display: flex; flex-wrap: wrap; gap: var(--space-4);
+  align-items: center; justify-content: space-between; margin-bottom: var(--space-4);
+}
+.oc-monthnav { display: flex; align-items: center; gap: var(--space-2); }
+.oc-monthnav h2 { min-width: 200px; }
+.oc-monthnav > button {
+  width: 34px; height: 34px; border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong); background: var(--surface-card);
+  color: var(--ink-primary); font-size: 1.15rem; line-height: 1;
+}
+.oc-monthnav > button:hover { background: var(--surface-sunken); }
+.oc-monthnav__today {
+  width: auto !important; padding: 0 14px; font-size: 0.82rem !important; font-weight: 600;
+}
+.oc-calendar__types { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.oc-calendar__layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) 268px; gap: var(--space-5); align-items: start;
+}
+
+.oc-legend {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: var(--space-4) 0 0; font-size: 0.8rem; color: var(--ink-on-oat);
+}
+.oc-legend__key { width: 13px; height: 13px; border-radius: 4px; display: inline-block; }
+.oc-legend__key--critical { background: var(--mulberry-kiss); }
+.oc-legend__key--info { background: var(--blue-reverie); margin-left: var(--space-4); }
+.oc-legend__key--phase-upcoming { background: #6f5a91; margin-left: var(--space-4); }
+.oc-legend__key--phase-ongoing { background: #357a54; margin-left: var(--space-4); }
+.oc-legend__key--phase-closed { background: var(--mulberry-kiss); margin-left: var(--space-4); }
+
+.oc-upnext {
+  background: var(--surface-card); border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg); padding: var(--space-4); position: sticky; top: calc(var(--topbar-h) + 16px);
+}
+.oc-upnext h3 { margin-bottom: var(--space-3); }
+.oc-upnext__list { display: grid; gap: var(--space-3); }
+.oc-upnext__when { margin: 0 0 4px; font-size: 0.76rem; color: var(--ink-muted); font-weight: 600; }
+.oc-upnext__empty { font-size: 0.875rem; color: var(--ink-on-oat); margin: 0; }
+.oc-upnext__item .oc-chip-event__label { white-space: normal; }
+
+@media (max-width: 1080px) {
+  .oc-calendar__layout { grid-template-columns: 1fr; }
+  .oc-upnext { position: static; order: -1; }
+  .oc-upnext__list { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); display: grid; }
+}
+
+/* On phones the calendar is the point of the page — integration prompts follow it
+   rather than pushing it a screen and a half down. */
+.oc-calendar { display: flex; flex-direction: column; }
+.oc-calendar > * { order: 0; }
+@media (max-width: 720px) {
+  .oc-calendar > .oc-integrations { order: 5; margin-top: var(--space-5); }
+}

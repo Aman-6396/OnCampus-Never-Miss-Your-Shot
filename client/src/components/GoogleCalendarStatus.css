@@ -1,0 +1,26 @@
+.oc-gcal-status {
+  background: var(--surface-card); border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--blue-reverie);
+  border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
+}
+.oc-gcal-status__row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.oc-gcal-status__check {
+  flex: none; width: 34px; height: 34px; border-radius: var(--radius-pill);
+  background: var(--accent-info-soft); color: var(--blue-reverie);
+  display: grid; place-items: center; font-weight: 700;
+}
+.oc-gcal-status__title { margin: 0; font-weight: 600; }
+.oc-gcal-status__email { margin: 1px 0 0; font-size: 0.82rem; color: var(--ink-muted); }
+.oc-gcal-status__actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.oc-gcal-status__actions a { text-decoration: none; }
+.oc-gcal-status__note { margin: var(--space-3) 0 0; font-size: 0.82rem; color: var(--ink-on-oat); }
+.oc-gcal-status__confirm {
+  display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--mulberry-kiss); font-weight: 500;
+}
+.oc-gcal-status__banner { margin: var(--space-3) 0 0; font-size: 0.85rem; font-weight: 500; }
+.oc-gcal-status__banner--ok { color: #2F5570; }
+.oc-gcal-status__banner--error { color: var(--mulberry-kiss); }
+@media (max-width: 720px) {
+  .oc-gcal-status__actions { margin-left: 0; width: 100%; }
+}

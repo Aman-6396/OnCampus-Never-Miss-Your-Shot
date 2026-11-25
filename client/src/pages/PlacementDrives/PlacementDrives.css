@@ -1,0 +1,9 @@
+.oc-drives__filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--space-5); }
+.oc-drives__grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.oc-drives__legend { display: flex; flex-wrap: wrap; gap: var(--space-4); margin: -10px 0 var(--space-5); color: var(--ink-on-oat); font-size: .8rem; }
+.oc-drives__legend span { display: inline-flex; align-items: center; gap: 7px; }
+.oc-drives__dot { width: 10px; height: 10px; border-radius: 50%; }
+.oc-drives__dot--upcoming { background: #6f5a91; }
+.oc-drives__dot--ongoing { background: #357a54; }
+.oc-drives__dot--closed { background: var(--mulberry-kiss); }
+@media (max-width: 420px) { .oc-drives__grid { grid-template-columns: 1fr; } }

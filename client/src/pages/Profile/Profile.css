@@ -1,0 +1,31 @@
+.oc-profile { max-width: 900px; }
+.oc-profile__head { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
+.oc-profile__head > div:first-child { flex: 1 1 340px; }
+.oc-profile__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.oc-profile__section { padding: var(--space-5); margin-bottom: var(--space-4); }
+.oc-profile__section h2 { margin-bottom: var(--space-4); }
+.oc-profile__required-note { margin: -8px 0 var(--space-3); color: var(--ink-muted); font-size: .82rem; }
+.oc-profile__required-flag { color: var(--ink-muted); font: 600 .72rem var(--font-ui); font-style: normal; vertical-align: middle; }
+.oc-profile__sub { margin: var(--space-5) 0 var(--space-3); font-size: 0.82rem; color: var(--ink-muted); }
+.oc-profile__grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+
+.oc-field { display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; font-weight: 600; color: var(--ink-secondary); }
+.oc-field em { font-weight: 400; color: var(--ink-muted); font-style: normal; }
+.oc-field small { font-weight: 400; color: var(--ink-muted); }
+.oc-field__error { display: block; margin-top: 1px; color: var(--mulberry-kiss) !important; font-size: .78rem; font-weight: 600 !important; }
+.oc-field input[aria-invalid="true"], .oc-field select[aria-invalid="true"] { border-color: var(--mulberry-kiss); }
+.oc-profile__resume-error { margin: var(--space-2) 0 0; }
+.oc-field input, .oc-field select {
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  padding: 10px var(--space-3); font: inherit; font-weight: 500; color: var(--ink-primary); background: var(--white);
+}
+.oc-field input:disabled { background: transparent; border-color: transparent; padding-left: 0; }
+.oc-field select:disabled { background: transparent; border-color: transparent; padding-left: 0; appearance: none; }
+.oc-field input:focus, .oc-field select:focus { outline: 2px solid var(--blue-reverie); outline-offset: 0; border-color: transparent; }
+
+.oc-profile__resume { display: flex; flex-direction: column; gap: 2px; margin: 0 0 var(--space-4); }
+.oc-profile__resume span { font-size: 0.82rem; color: var(--ink-muted); }
+.oc-profile__resume--none { color: var(--ink-on-oat); font-size: 0.9rem; }
+.oc-field input[type=number]:disabled { -moz-appearance: textfield; appearance: textfield; }
+.oc-field input[type=number]:disabled::-webkit-inner-spin-button { display: none; }

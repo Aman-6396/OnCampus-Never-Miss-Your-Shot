@@ -1,0 +1,22 @@
+.oc-topbar {
+  position: sticky; top: 0; z-index: 30;
+  height: var(--topbar-h);
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: 0 var(--space-6);
+  background: rgba(226, 216, 203, 0.88);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+.oc-topbar__menu {
+  display: none; background: transparent; border: 0; color: var(--ink-primary);
+  padding: 8px; border-radius: var(--radius-sm);
+}
+.oc-topbar__crumb { margin: 0; font-weight: 600; color: var(--ink-secondary); font-size: 0.9rem; }
+.oc-topbar__right { margin-left: auto; display: flex; align-items: center; gap: var(--space-3); }
+.oc-topbar__greeting { font-weight: 600; font-size: 0.9rem; }
+
+@media (max-width: 960px) {
+  .oc-topbar { padding: 0 var(--space-4); }
+  .oc-topbar__menu { display: grid; place-items: center; }
+  .oc-topbar__greeting { display: none; }
+}

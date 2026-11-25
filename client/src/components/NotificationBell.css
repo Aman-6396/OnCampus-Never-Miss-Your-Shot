@@ -1,0 +1,16 @@
+.oc-bell {
+  position: relative; display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: var(--radius-pill);
+  color: var(--ink-primary); text-decoration: none;
+}
+.oc-bell:hover { background: var(--surface-sunken); }
+.oc-bell.active { background: var(--surface-sunken); }
+.oc-bell__count {
+  position: absolute; top: 2px; right: 1px;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  display: grid; place-items: center;
+  background: var(--mulberry-kiss); color: var(--white);
+  border: 2px solid var(--surface-card);
+  border-radius: var(--radius-pill);
+  font-size: 0.65rem; font-weight: 700; line-height: 1;
+}

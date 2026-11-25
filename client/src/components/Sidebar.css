@@ -1,0 +1,54 @@
+.oc-sidebar {
+  position: fixed; inset: 0 auto 0 0; z-index: 40;
+  width: var(--sidebar-w); height: 100%;
+  display: flex; flex-direction: column;
+  background: var(--surface-nav); color: var(--ink-inverse);
+  padding: var(--space-5) var(--space-4);
+}
+.oc-sidebar__brand { padding: 0 var(--space-2) var(--space-6); }
+.oc-sidebar__brand a {
+  display: inline-flex; text-decoration: none; border-radius: var(--radius-md);
+  transition: opacity 120ms ease;
+}
+.oc-sidebar__brand a:hover { opacity: 0.85; }
+
+.oc-sidebar__nav { display: flex; flex-direction: column; gap: 2px; }
+
+.oc-navlink {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: 10px var(--space-3); border-radius: var(--radius-md);
+  color: rgba(255, 255, 255, 0.76); text-decoration: none;
+  font-weight: 500; font-size: 0.925rem;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.oc-navlink:hover { background: var(--surface-nav-hover); color: var(--white); }
+.oc-navlink.active { background: var(--white); color: var(--midnight-custard); font-weight: 600; }
+.oc-navlink--disabled { color: rgba(255,255,255,0.32); cursor: default; padding-left: 42px; font-size: 0.875rem; }
+.oc-navlink--disabled:hover { background: transparent; color: rgba(255,255,255,0.32); }
+
+.oc-navlink span:not(.oc-navlink__badge) { white-space: nowrap; }
+.oc-navlink__badge {
+  margin-left: auto; min-width: 20px; padding: 1px 6px;
+  background: var(--mulberry-kiss); color: var(--white);
+  border-radius: var(--radius-pill); font-size: 0.7rem; font-weight: 700; text-align: center;
+}
+.oc-navlink.active .oc-navlink__badge { background: var(--mulberry-kiss); }
+
+.oc-sidebar__upcoming { margin-top: var(--space-6); }
+.oc-sidebar__upcomingHead {
+  color: rgba(255,255,255,0.4); font-size: 0.72rem; margin: 0 0 var(--space-2) var(--space-3);
+}
+
+.oc-sidebar__foot { margin-top: auto; padding: var(--space-4) var(--space-3) 0; border-top: 1px solid rgba(255,255,255,0.14); }
+.oc-sidebar__user { margin: 0; font-weight: 600; font-size: 0.925rem; }
+.oc-sidebar__meta { margin: 0 0 var(--space-3); font-size: 0.8rem; color: rgba(255,255,255,0.55); }
+.oc-sidebar__signout {
+  background: transparent; border: 1px solid rgba(255,255,255,0.26); color: var(--white);
+  padding: 7px 14px; border-radius: var(--radius-pill); font-size: 0.82rem; font-weight: 500;
+}
+.oc-sidebar__signout:hover { background: var(--surface-nav-hover); }
+
+@media (max-width: 960px) {
+  .oc-sidebar { transform: translateX(-100%); transition: transform 180ms ease; width: 272px; }
+  .oc-sidebar--open { transform: translateX(0); box-shadow: var(--shadow-overlay); }
+}

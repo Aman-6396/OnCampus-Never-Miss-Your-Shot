@@ -1,0 +1,17 @@
+.oc-question {
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--blue-reverie);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+}
+.oc-question__text { margin: 0 0 var(--space-3); font-size: 0.975rem; line-height: 1.6; max-width: 76ch; }
+.oc-question__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.oc-question__company {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.8rem; font-weight: 600; color: var(--ink-secondary); margin-right: var(--space-2);
+}
+.oc-difficulty--easy { background: var(--accent-info-soft); color: #2F5570; }
+.oc-difficulty--medium { background: #F5EBDD; color: #7A5418; }
+.oc-difficulty--hard { background: var(--accent-critical-soft); color: var(--mulberry-kiss); }
+.oc-question--pending { border-left-color: var(--mulberry-kiss); background: #FFFBFA; }

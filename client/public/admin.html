@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OnCampus - TNP Admin Dashboard</title>
+  <link rel="icon" href="/favicon.png" type="image/png">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #e8e3de; color: #333; display: flex; min-height: 100vh; }
+
+    
+    .sidebar {
+      width: 280px;
+      background-color: #ffffff;
+      border-right: 1px solid #dcd6d0;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 20px;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.03);
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand-title { font-size: 22px; font-weight: 800; color: #022E4A; margin-bottom: 6px; letter-spacing: -0.5px; }
+    .brand-sub { font-size: 12px; font-weight: 600; color: #507593; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .brand-mark { display: block; width: 62px; height: 62px; object-fit: contain; padding: 7px; margin-bottom: 12px; border-radius: 14px; background: #e8e3de; }
+    .time-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      color: #333;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-item:hover { background-color: #f0f4f7; color: #022E4A; }
+    .nav-item.highlight { background-color: #022E4A; color: #fff; }
+    .nav-item.disabled { color: #aaa; cursor: default; }
+    .nav-item.disabled:hover { background-color: transparent; color: #aaa; }
+    .soon-tag { font-size: 10px; background: #e8e3de; color: #888; padding: 2px 6px; border-radius: 8px; font-weight: 700; }
+
+    /* Main Content Area */
+    .main-content { margin-left: 280px; flex-grow: 1; padding: 40px; max-width: 1100px; }
+
+    .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+    .header-bar h1 { color: #022E4A; font-size: 26px; }
+
+    .add-btn-top {
+      background-color: #022E4A; color: white; border: none; padding: 12px 22px;
+      border-radius: 8px; font-weight: 700; cursor: pointer; transition: background 0.2s; font-size: 14px;
+    }
+    .add-btn-top:hover { background-color: #01213a; }
+
+    /* Company Cards Grid */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+
+    .drive-card {
+      background: #ffffff; border-radius: 12px; padding: 22px; box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+      border-left: 5px solid #022E4A; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .drive-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+    .drive-card.closed { border-left-color: #dc2626; opacity: 0.88; }
+
+    .company-title { font-size: 18px; font-weight: 700; color: #111; margin-bottom: 6px; }
+    .job-id-tag { font-size: 11px; color: #888; font-weight: 600; margin-bottom: 10px; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .card-head .company-title { margin-bottom: 0; }
+    .job-role-line { font-size: 13px; font-weight: 600; color: #507593; margin-top: 2px; }
+    .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-right: 36px; }
+
+    /* Status badge: bright, sits right of company name */
+    .badge-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 16px; font-size: 12px; font-weight: 700; flex-shrink: 0; border: 1.5px solid; }
+    .badge-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .badge-status.active { background: #dcfce7; color: #15803d; border-color: #86efac; }
+    .badge-status.closed { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+
+    /* Edit modal */
+    .notify-box { background: #eef4f8; border: 1px solid #cddce6; border-radius: 10px; padding: 14px 16px; margin-top: 20px; }
+    .notify-box .notify-check { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: #022E4A; margin: 0; cursor: pointer; }
+    .notify-box .notify-hint { font-size: 12px; color: #666; margin: 6px 0 0 28px; line-height: 1.5; }
+    .edit-job-btn { background: #fff; color: #022E4A; border: 1.5px solid #022E4A; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; margin-bottom: 18px; }
+    .edit-job-btn:hover { background: #022E4A; color: #fff; }
+
+    .notify-check-inline { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:#022E4A; margin:0 0 10px; cursor:pointer; white-space:nowrap; }
+    .details-row { font-size: 13px; color: #555; line-height: 1.8; }
+    .details-row strong { color: #111; }
+    .applicant-count { margin-top: 12px; font-size: 12px; font-weight: 700; color: #022E4A; }
+    .student-count-toggle { display:inline-flex;align-items:center;min-height:40px;border:1px solid #c9d8e1;padding:8px 13px;background:#eef4f7;color:#022E4A;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left;border-radius:8px;transition:background .15s,border-color .15s,transform .15s; }
+    .student-count-toggle:hover { background:#e3edf2;border-color:#a9c0ce;transform:translateY(-1px); }
+    .student-count-toggle:focus-visible { outline:2px solid #507593;outline-offset:3px; }
+    .selection-filters { display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:12px;margin:12px 0 16px;padding:14px;background:#f6f8f9;border:1px solid #e1e8ec;border-radius:10px; }
+    .selection-filter { display:flex;flex-direction:column;gap:5px;margin:0;color:#425563;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em; }
+    .selection-filter select { min-height:42px;width:100%;padding:8px 11px;border:1px solid #bacbd5;border-radius:8px;background:#fff;color:#18384b;font-size:14px;font-weight:600; }
+    .selection-filter select:focus { outline:2px solid #9db9c9;outline-offset:1px;border-color:#507593; }
+    @media (max-width:520px) { .selection-filters { grid-template-columns:1fr; } }
+    .student-directory-tools { display: grid; grid-template-columns: minmax(260px, 1.6fr) minmax(150px, .8fr) minmax(160px, .8fr) auto; gap: 12px; align-items: end; margin: 20px 0 12px; padding: 16px; background: #fff; border: 1px solid #e7e4df; border-radius: 12px; box-shadow: 0 4px 16px rgba(2,46,74,.04); }
+    .student-search-wrap, .student-filter-wrap { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+    .student-search-wrap span, .student-filter-wrap span { color: #52616b; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .student-directory-tools input[type="search"], .student-directory-tools select { width: 100%; min-height: 42px; border: 1px solid #d9dfe3; border-radius: 8px; padding: 9px 11px; background: #fcfcfb; color: #18384b; font-size: 13px; }
+    .student-upload-button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #d5e0e7; border-radius: 8px; padding: 0 14px; background: #f4f8fa; color: #022E4A; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .student-upload-button:hover { background: #eaf1f5; }
+    .student-upload-button input { display: none; }
+    .student-directory-summary { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 2px;color:#667085;font-size:13px; }
+    .student-directory-table th { position: sticky; top: 0; z-index: 1; background: #f6f8f9; color: #425563; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+    .student-directory-table tbody tr:hover { background: #f8fafb; }
+    .admin-notif-columns { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr); gap: 18px; align-items: start; }
+    .admin-notif-left-stack { display: grid; gap: 18px; min-width: 0; align-content: start; }
+    .admin-notif-column { min-width: 0; padding: 16px; background: #fff; border: 1px solid #e7e4df; border-radius: 12px; box-shadow: 0 4px 16px rgba(2,46,74,.04); }
+    .admin-notif-column h2 { margin: 0 0 12px; color: #022E4A; font-size: 17px; }
+    .admin-deadline-alert { margin-bottom: 10px; padding: 13px; background: #fbfaf8; border: 1px solid #ebe6df; border-radius: 9px; }
+    .admin-deadline-alert:last-child { margin-bottom: 0; }
+    .admin-deadline-alert__top { display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;color:#18384b; }
+    .admin-deadline-alert__new { padding:3px 7px;border-radius:999px;background:#f8e9ec;color:#7a2639;font-size:10px;text-transform:uppercase;letter-spacing:.05em; }
+    .admin-deadline-alert__students { margin:8px 0 10px;padding-left:18px;color:#586a75;font-size:12px;max-height:120px;overflow:auto; }
+    .admin-deadline-alert__actions { display:flex;gap:8px;flex-wrap:wrap; }
+    @media (max-width: 850px) { .admin-notif-columns { grid-template-columns: 1fr; } }
+    @media (max-width: 850px) { .student-directory-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } .student-search-wrap { grid-column: 1 / -1; } }
+    @media (max-width: 520px) { .student-directory-tools { grid-template-columns: 1fr; } .student-search-wrap { grid-column: auto; } .student-upload-button { width: 100%; } }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.45); z-index: 200; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 640px; max-height: 88vh;
+      overflow-y: auto; padding: 30px; position: relative;
+    }
+    .modal-box.wide { max-width: 780px; }
+
+    .modal-close { position: absolute; top: 18px; right: 20px; background: none; border: none; font-size: 20px; cursor: pointer; color: #666; }
+    .modal-box h2 { color: #022E4A; margin-bottom: 6px; font-size: 22px; }
+    .modal-sub { font-size: 13px; color: #777; margin-bottom: 20px; }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #444; margin-top: 14px; }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; outline: none;
+    }
+    input:focus, textarea:focus { border-color: #022E4A; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .submit-btn {
+      background-color: #022E4A; color: white; border: none; padding: 13px 26px; font-size: 15px;
+      font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 22px;
+    }
+    .submit-btn:hover { background-color: #01213a; }
+
+    /* Detail modal specifics */
+    .detail-meta { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 24px; margin: 16px 0 20px; font-size: 13px; color: #555; }
+    .detail-meta strong { color: #111; display: block; font-size: 14px; margin-bottom: 2px; }
+    .desc-box { background: #f7f5f2; border-radius: 8px; padding: 14px 16px; font-size: 13px; color: #444; margin-bottom: 20px; line-height: 1.6; }
+
+    .date-update-row { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 22px; flex-wrap: wrap; }
+    .date-update-row .form-group { flex: 1; min-width: 160px; }
+    .update-btn { background: #507593; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; height: 40px; }
+    .update-btn:hover { background: #3d5c76; }
+
+    .section-label { font-size: 15px; font-weight: 700; color: #022E4A; margin-bottom: 10px; border-bottom: 2px solid #f0f4f7; padding-bottom: 6px; }
+
+    .student-row {
+      display: flex; align-items: center; justify-content: space-between; padding: 12px 14px;
+      background: #faf9f7; border-radius: 8px; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;
+    }
+    .student-row.rejected { opacity: 0.5; }
+    .student-info { font-size: 13px; }
+    .student-info strong { display: block; font-size: 14px; }
+    .round-tag { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #e8f0fe; color: #022E4A; }
+    .round-tag.rejected-tag { background: #fdecea; color: #b71c1c; }
+    .round-tag.selected-tag { background: #e8f5e9; color: #2e7d32; }
+
+    .btn-advance { background: #022E4A; color: #fff; }
+    .btn-advance:hover:not(:disabled) { background: #01213a; }
+    .btn-remove { background: #fdecea; color: #b71c1c; }
+    .btn-remove:hover:not(:disabled) { background: #f9d4d0; }
+
+    .btn-qual { background: #e8f5e9; color: #2e7d32; }
+    .btn-qual:hover:not(:disabled) { background: #d3ecd5; }
+    .btn-nqual { background: #fff4e5; color: #b45309; }
+    .btn-nqual:hover:not(:disabled) { background: #fde6c6; }
+    .round-tag.qual-tag { background: #e8f5e9; color: #2e7d32; }
+    .round-tag.nqual-tag { background: #fdecea; color: #b71c1c; }
+    .finalize-panel { background: #f4f9f4; border: 1px solid #b9dcbc; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+    .finalize-panel textarea { margin-top: 6px; }
+
+    /* Round Tabs */
+    .round-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .round-tab-btn {
+      border: 1px solid #dcd6d0; background: #fff; color: #555; padding: 7px 14px; border-radius: 20px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .round-tab-btn.active { background: #022E4A; color: #fff; border-color: #022E4A; }
+    .round-tab-btn .count { opacity: 0.75; }
+
+    /* Step-based Action Bar (always visible, buttons disable themselves) */
+    .action-bar {
+      display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+      background:#f8fafc; border:1px solid #d6e0e7; border-radius:9px; padding:10px 12px; margin:4px 0 10px;
+    }
+    .action-bar .action-status { font-size:12px; font-weight:700; color:#022E4A; margin:0; }
+    .action-bar .action-buttons { display:flex; gap:7px; flex-wrap:wrap; }
+    .action-bar .action-buttons button {
+      border:none; padding:8px 12px; border-radius:7px; font-size:12px; font-weight:700; cursor:pointer;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .action-bar .action-buttons button:disabled { background: #dde3e8 !important; color: #9aa5ab !important; cursor: not-allowed; }
+    .btn-notify { background: #507593; color: #fff; }
+    .btn-notify:hover:not(:disabled) { background: #3d5c76; }
+
+    /* Spreadsheet Import/Export */
+    .import-box { background: #faf9f7; border: 1px dashed #b5a8a0; border-radius: 8px; padding: 14px 16px; margin-bottom: 20px; }
+    .import-box .import-title { font-size: 13px; font-weight: 700; color: #022E4A; margin-bottom: 6px; }
+    .import-box .import-hint { font-size: 12px; color: #666; margin-bottom: 10px; line-height: 1.5; }
+    .import-box .import-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .import-box .import-actions .update-btn { display: inline-flex; align-items: center; }
+
+    /* Select-all row */
+    .select-all-row {
+      display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #f7f5f2;
+      border-radius: 8px; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: #444;
+    }
+    .select-all-button { min-height:34px; padding:7px 12px; border:1px solid #b8cbd6; border-radius:7px; background:#fff; color:#022E4A; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+    .select-all-button:hover:not(:disabled) { background:#edf4f7; }
+    .select-all-button:disabled { opacity:.55; cursor:not-allowed; }
+
+    .student-check { width: 20px; height: 20px; margin-right: 12px; accent-color: #022E4A; cursor: pointer; flex-shrink: 0; }
+    .student-row-main { display: flex; align-items: center; }
+
+    /* Notification Composer */
+    .notif-composer { display:none; background:#fff; border:1px solid #d7e1e8; border-radius:10px; padding:15px 16px; margin:0 0 12px; box-shadow:0 5px 16px rgba(2,46,74,.06); }
+    .notif-composer.show { display:block; animation:composerIn .18s ease-out; }
+    @keyframes composerIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+    .notif-composer__head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+    .notif-composer__title { color:#022E4A; font-size:14px; font-weight:700; }
+    .notif-composer__count { color:#52616b; background:#eef4f7; border-radius:999px; padding:4px 9px; font-size:11px; font-weight:700; }
+    .notif-composer textarea { min-height:84px; margin:4px 0 10px; resize:vertical; }
+    .notif-composer__actions { display:flex; align-items:center; gap:8px; }
+    .notif-send-btn { background: #022E4A; color: #fff; border: none; padding: 9px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .notif-send-btn:hover { background: #01213a; }
+    .notif-cancel-btn { background: none; border: none; color: #888; font-size: 12px; cursor: pointer; margin-left: 10px; }
+
+    /* Notification Log */
+    .notif-log-item { font-size: 12px; color: #666; padding: 8px 0; border-bottom: 1px solid #f0eee9; }
+    .notif-log-item strong { color: #333; display: block; font-size: 13px; }
+
+    /* Toast */
+    #toastContainer { position: fixed; top: 20px; right: 20px; z-index: 999; display: flex; flex-direction: column; gap: 10px; }
+    .toast-card {
+      min-width: 300px; padding: 13px 18px; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 600;
+      background: #2e7d32; box-shadow: 0 4px 14px rgba(0,0,0,0.2); animation: slideIn 0.25s ease-out forwards;
+    }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+  </style>
+</head>
+<body>
+
+  <div id="toastContainer"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <img class="brand-mark" src="/brand/oncampus-icon.png" alt="OnCampus logo">
+    <div class="brand-title">OnCampus</div>
+    <div class="brand-sub">TNP Admin Panel</div>
+
+    <a class="nav-item highlight" id="navDrives" onclick="switchView('drives')"><span>Placement Drives</span></a>
+    <a class="nav-item" id="navNotifs" onclick="switchView('notifications')"><span>Notifications</span><span id="pendingQuestionCount" class="soon-tag" style="display:none;">0</span></a>
+    <a class="nav-item" id="navStudents" onclick="switchView('students')"><span>All Registered Students</span></a>
+    <a class="nav-item" id="navSettings" onclick="switchView('settings')"><span>Admin Settings</span></a>
+
+    <div style="margin-top: auto; padding-top: 20px;">
+      <button onclick="handleLogout()" style="width: 100%; padding: 10px; background: none; border: 1px solid #ccc; border-radius: 6px; cursor: pointer; font-weight: 600;">Log Out</button>
+    </div>
+  </div>
+
+  <!-- Main Content: Placement Drives -->
+  <div class="main-content" id="drivesView">
+    <div class="header-bar">
+      <h1>Placement Drives</h1>
+      <button class="add-btn-top" onclick="openAddModal()">+ Add Company</button>
+    </div>
+
+    <div class="card-grid" id="cardGrid"></div>
+  </div>
+
+  <!-- Main Content: Notifications and student question review -->
+  <div class="main-content" id="notifsView" style="display:none;">
+    <div class="header-bar">
+      <h1>Notifications</h1>
+    </div>
+    <section class="drive-card" style="cursor:default;margin-bottom:20px;border-left:0;">
+      <h2 style="margin:0 0 12px;color:#022E4A;font-size:18px;">Send a notification to all students</h2>
+      <form onsubmit="sendAdminBroadcast(event)">
+        <label for="broadcastTitle">Title</label><input id="broadcastTitle" type="text" maxlength="120" required placeholder="e.g. Placement orientation update">
+        <label for="broadcastMessage" style="margin-top:10px;">Message</label><textarea id="broadcastMessage" rows="3" maxlength="2000" required placeholder="Write the announcement for students"></textarea>
+        <button type="submit" class="add-btn-top" style="margin-top:10px;">Send to all students</button>
+      </form>
+    </section>
+    <div class="admin-notif-columns">
+      <div class="admin-notif-left-stack">
+        <section class="admin-notif-column"><h2>Admin notifications</h2><div style="margin:-5px 0 12px;color:#667085;font-size:12px;">Closed drives, deadlines, and their registered rosters</div><div id="adminDeadlineAlerts"></div></section>
+        <section class="admin-notif-column">
+          <div class="header-bar" style="margin-bottom:10px;">
+            <h2 style="margin:0;color:#022E4A;font-size:17px;">Pending student questions</h2>
+            <button class="add-btn-top" style="padding:8px 14px;font-size:12px;" onclick="loadQuestionQueue()">Refresh</button>
+          </div>
+          <div id="questionReviewList"></div>
+        </section>
+      </div>
+      <section class="admin-notif-column"><h2>Sent notification history</h2><div id="notifHistoryList"></div></section>
+    </div>
+  </div>
+
+  <div class="main-content" id="studentsView" style="display:none;">
+    <div class="header-bar"><div><h1>All Registered Students</h1><p style="margin:6px 0 0;color:#667085;">Search the directory, narrow it by branch or batch, or load an Excel-exported CSV.</p></div><button type="button" class="add-btn-top" onclick="loadStudentBatches()">Refresh list</button></div>
+    <div class="student-directory-tools">
+      <label class="student-search-wrap" for="studentSearch"><span>Search students</span><input id="studentSearch" type="search" placeholder="Name, roll number, phone, email, branch, batch..." oninput="renderStudentBatches()"></label>
+      <label class="student-filter-wrap" for="studentBranchFilter"><span>Branch</span><select id="studentBranchFilter" onchange="renderStudentBatches()"><option value="All">All branches</option><option value="CSE">CSE</option><option value="IT">IT</option><option value="CSE-DS">CSE-DS</option><option value="CSE-AIML">CSE-AIML</option><option value="Unassigned">Unassigned</option></select></label>
+      <label class="student-filter-wrap" for="studentBatchFilter"><span>Passing batch</span><select id="studentBatchFilter" onchange="renderStudentBatches()"><option value="All">All batches</option><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option><option value="Unassigned">Unassigned</option></select></label>
+      <label class="student-upload-button" title="Choose a CSV file saved from Excel">Upload Excel CSV<input type="file" accept=".csv,text/csv" onchange="handleAllStudentsCsv(event)"></label>
+    </div>
+    <div id="studentDirectorySummary" class="student-directory-summary"></div>
+    <div id="studentBatchList"></div>
+  </div>
+
+  <div class="main-content" id="settingsView" style="display:none;">
+    <div class="header-bar"><h1>Admin Settings</h1></div>
+    <section class="drive-card" style="cursor:default;max-width:900px;">
+      <h2 style="color:#022E4A;">Prepare a WhatsApp batch group</h2>
+      <p>Choose a passing batch and branch, then select students from the registered list. This downloads their contacts and opens WhatsApp with an invite message.</p>
+      <p style="font-size:13px;color:#7c2d12;background:#fff7ed;padding:12px;border-radius:8px;">For this demo, create the group in WhatsApp and add the selected contacts yourself. The regular WhatsApp link cannot create a group or add members automatically.</p>
+      <div class="form-row" style="margin:18px 0;">
+        <div><label for="whatsappBatch">Passing batch</label><select id="whatsappBatch" onchange="changeWhatsappFilter()"><option>2024</option><option>2025</option><option>2026</option><option selected>2027</option><option>2028</option></select></div>
+        <div><label for="whatsappBranch">Branch</label><select id="whatsappBranch" onchange="changeWhatsappFilter()"><option>CSE</option><option>IT</option><option>AIDS</option><option>AIML</option><option>EEE</option></select></div>
+      </div>
+      <div id="whatsappSelectionList"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+        <button class="edit-job-btn" type="button" onclick="selectVisibleWhatsappStudents(true)">Select visible</button>
+        <button class="edit-job-btn" type="button" onclick="selectVisibleWhatsappStudents(false)">Clear visible</button>
+        <button class="add-btn-top" type="button" onclick="prepareWhatsappGroup()">Prepare WhatsApp group</button>
+      </div>
+      <p id="whatsappGroupStatus" role="status" style="font-size:13px;color:#507593;margin-top:12px;"></p>
+    </section>
+  </div>
+
+  <!-- Add Company Modal -->
+  <div class="modal-overlay" id="addModalOverlay">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('addModalOverlay')">×</button>
+      <h2>Add Company & Job Description</h2>
+      <div class="modal-sub">This will appear instantly as a new drive card.</div>
+
+      <form onsubmit="submitAddCompany(event)">
+        <div class="form-row">
+          <div>
+            <label>Company Name *</label>
+            <input type="text" id="f_companyName" required placeholder="e.g. Infosys">
+          </div>
+          <div>
+            <label>Job Role *</label>
+            <input type="text" id="f_jobRole" required placeholder="e.g. Systems Engineer">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>Designation</label>
+            <input type="text" id="f_designation" placeholder="e.g. Analyst, SDE-1">
+          </div>
+          <div>
+            <label>Employment Type *</label>
+            <select id="f_employmentType" required>
+              <option value="Full-time">Full-time</option>
+              <option value="Internship">Internship</option>
+              <option value="Internship + Full-time">Internship + Full-time</option>
+              <option value="Contract">Contract</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Job Description *</label>
+        <textarea id="f_desc" rows="3" required placeholder="Role, responsibilities, eligibility criteria..."></textarea>
+
+        <div class="form-row">
+          <div>
+            <label>Compensation Type *</label>
+            <select id="f_payType" onchange="onPayTypeChange()" required>
+              <option value="Package">Package (CTC)</option>
+              <option value="Stipend">Stipend</option>
+              <option value="Stipend + Package">Stipend + Package</option>
+            </select>
+          </div>
+          <div>
+            <label id="f_salaryLabel">Package / CTC *</label>
+            <input type="text" id="f_salary" required placeholder="e.g. 12 LPA">
+          </div>
+        </div>
+        <div id="stipendRow" style="display:none;">
+          <label>Stipend *</label>
+          <input type="text" id="f_stipend" placeholder="e.g. 40,000 / month">
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>Location *</label>
+            <input type="text" id="f_location" required placeholder="e.g. Bengaluru">
+          </div>
+          <div>
+            <label>Openings *</label>
+            <input type="number" id="f_openings" min="1" required placeholder="e.g. 20">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>Duration (for internships)</label>
+            <input type="text" id="f_duration" placeholder="e.g. 6 months">
+          </div>
+          <div>
+            <label>PPO (Pre-Placement Offer)</label>
+            <select id="f_ppo">
+              <option value="Not applicable">Not applicable</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>Eligible Branches *</label>
+            <select id="f_branches" required>
+              <option value="">Select branch</option>
+              <option value="All branches">All branches</option>
+              <option value="CSE">CSE</option><option value="IT">IT</option><option value="AIDS">AIDS</option>
+              <option value="AIML">AIML</option><option value="EEE">EEE</option>
+            </select>
+          </div>
+          <div>
+            <label>Eligible Batch *</label>
+            <input type="text" id="f_batch" required placeholder="e.g. 2027">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>Last Date to Apply *</label>
+            <input type="date" id="f_lastDate" required>
+          </div>
+          <div>
+            <label>Exam / Drive Date *</label>
+            <input type="date" id="f_examDate" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>Drive Venue *</label>
+            <input type="text" id="f_driveVenue" required placeholder="e.g. Seminar Hall, Block C">
+          </div>
+          <div>
+            <label>Drive Time (optional)</label>
+            <div class="time-inputs">
+              <input type="number" id="f_timeHour" min="1" max="12" placeholder="Hour" aria-label="Drive time hour">
+              <input type="number" id="f_timeMinute" min="0" max="59" placeholder="Minute" aria-label="Drive time minute">
+              <select id="f_timePeriod" aria-label="AM or PM"><option value="AM">AM</option><option value="PM">PM</option></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>Mode of Assessment *</label>
+            <select id="f_assessmentMode" required>
+              <option value="">Select mode</option>
+              <option value="Online">Online</option>
+              <option value="Offline">Offline</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+          </div>
+          <div>
+            <label>Assessment Details (optional)</label>
+            <input type="text" id="f_assessmentDetails" placeholder="e.g. Aptitude Test + Technical Interview">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>Bond Details (optional)</label>
+            <input type="text" id="f_bond" placeholder="e.g. None, or 1 year">
+          </div>
+          <div>
+            <label>Number of Rounds (Round 1 is the registered roster) *</label>
+            <input type="number" id="f_totalRounds" min="2" max="20" value="2" required onchange="renderRoundScheduleFields('f', this.value)">
+          </div>
+        </div>
+        <div id="f_roundScheduleFields" class="form-row"></div>
+
+        <label>Application Form URL (optional)</label>
+        <input type="text" id="f_formUrl" placeholder="Google Form link">
+
+        <label style="margin-top:14px;">Student Resource PDF (optional)</label>
+        <input type="file" id="f_resourcePdf" accept="application/pdf,.pdf">
+        <p style="font-size:12px;color:#667085;margin:6px 0 14px;">Students will be able to download this PDF from the placement drive card.</p>
+
+        <button type="submit" class="submit-btn">Add Company</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Company Detail Modal -->
+  <div class="modal-overlay" id="detailModalOverlay">
+    <div class="modal-box wide" id="detailModalBody"></div>
+  </div>
+
+  <div class="modal-overlay" id="studentsModalOverlay">
+    <div class="modal-box wide" id="studentsModalBody"></div>
+  </div>
+
+  <!-- Edit Job Details Modal -->
+  <div class="modal-overlay" id="editModalOverlay" style="z-index: 210;">
+    <div class="modal-box" id="editModalBody"></div>
+  </div>
+
+  <div class="modal-overlay" id="driveStatusConfirmOverlay" style="z-index: 320;" onclick="if(event.target===this)closeModal('driveStatusConfirmOverlay')">
+    <div class="modal-box" style="max-width:420px;padding:24px;" onclick="event.stopPropagation()">
+      <h2 id="driveStatusConfirmTitle">Close applications?</h2>
+      <p id="driveStatusConfirmMessage" style="margin:8px 0 20px;color:#52616b;font-size:14px;line-height:1.5;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="edit-job-btn" style="margin:0;" onclick="closeModal('driveStatusConfirmOverlay')">Cancel</button>
+        <button type="button" id="driveStatusConfirmButton" class="add-btn-top" style="padding:9px 14px;" onclick="confirmToggleJobStatus()">Close applications</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/xlsx.full.min.js"></script>
+  <script>
+    // Live records are loaded from the placement admin API.
+    let companies = [];
+    let registeredStudents = [];
+    let importedStudents = [];
+    let visibleIncompleteProfileStudentIds = [];
+    const profileReminderSent = new Set();
+    let studentsLoaded = false;
+    let pendingQuestions = [];
+    let adminBroadcasts = [];
+    let activeStudentBatch = 'All';
+    const selectedWhatsappStudents = new Set();
+    let jobCounter = 1;
+    let pendingDriveCreationRequestId = null;
+    let addingDrive = false;
+    const ADMIN_API = '/api';
+    const ADMIN_TOKEN_KEY = 'oncampus.token';
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    async function adminRequest(path, options = {}) {
+      let token = localStorage.getItem(ADMIN_TOKEN_KEY);
+      const request = () => fetch(`${ADMIN_API}${path}`, { ...options, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(options.headers || {}) } });
+      if (!token) { window.location.replace('/login?next=%2Fadmin.html'); throw new Error('Redirecting to sign in.'); }
+      let response = await request();
+      const body = await response.json().catch(() => ({}));
+      if (response.status === 401) { localStorage.removeItem(ADMIN_TOKEN_KEY); window.location.replace('/login?next=%2Fadmin.html'); throw new Error('Your session expired. Sign in again.'); }
+      if (!response.ok) throw new Error(body.error?.message || body.message || 'Admin API request failed.'); return body.data ?? body;
+    }
+    function fromApiJob(j) { return { jobId:j.id, jobCode:j.jobCode||'', companyName:j.company?.name||'', status:j.status, updatedAt:j.updatedAt||'', jobRole:j.jobRole||'', designation:j.designation||'', employmentType:j.employmentType||'', payType:j.payType||'Package', openings:j.openings||'', duration:j.duration||'', ppo:j.ppo||'', eligibleBranches:j.eligibleBranches||'', batch:j.eligibleBatch||'', location:j.location||'', salary:j.salary||'', bondDetails:j.bondDetails||'None', lastDateToApply:j.lastDateToApply?.slice(0,10)||'', examDate:j.examDate?.slice(0,10)||'', driveVenue:j.driveVenue||'', driveTime:formatDriveTime(j.driveTime||''), assessmentMode:j.assessmentMode||'', assessmentDetails:j.assessmentDetails||'', totalRounds:j.totalRounds||2, roundSchedule:j.roundSchedule||[], descriptionText:j.description||'', formUrl:j.applyUrl||'', resourcePdf:j.resourcePdf||null, applicants:[], notifications:[] }; }
+    async function uploadDriveResource() {
+      const c = companies.find(j => j.jobId === currentDetailJobId);
+      const file = document.getElementById('driveResourceFile')?.files?.[0];
+      if (!c || !file) { showToast('Choose a PDF file first'); return; }
+      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) { showToast('Choose a PDF file'); return; }
+      try {
+        c.resourcePdf = await postDrivePdf(c.jobId, file);
+        renderDetailModal(); renderCompanies(); showToast('PDF resource uploaded for students');
+      } catch (error) { showToast(error.message); }
+    }
+    async function postDrivePdf(jobId, file) {
+      const form = new FormData(); form.append('resource', file);
+      const token = localStorage.getItem(ADMIN_TOKEN_KEY);
+      const response = await fetch(`${ADMIN_API}/placement-drives/${encodeURIComponent(jobId)}/resource`, { method:'POST', headers:{ Authorization:`Bearer ${token}` }, body:form });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.error?.message || body.message || 'PDF upload failed.');
+      return body.data?.resourcePdf || body.resourcePdf;
+    }
+    async function loadCompanies() {
+      try {
+        const currentUser = await adminRequest('/auth/me');
+        if (currentUser.role !== 'admin') { window.location.replace('/portal/calendar'); return; }
+        companies = (await adminRequest('/placement-drives')).map(fromApiJob);
+        await Promise.all(companies.map(async c => {
+          const [apps, notes] = await Promise.all([
+            adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/applications`),
+            adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/notifications`)
+          ]);
+          c.applicants=apps.map(x=>({applicationId:x.linked===false?null:x.id,rosterId:x.rosterId||'',studentId:x.studentId||null,linked:x.linked!==false,name:x.name||x.email||'',email:x.email||'',enrollment:x.enrollment||'',phone:x.phone||'',branch:x.rosterBranch||x.branch||'',batchYear:x.rosterBatchYear||x.batchYear||'',round:x.rosterStage||(x.status==='REJECTED'?'Rejected':x.status==='FINAL_SELECTED'?'Selected':x.status==='APPLIED'?'Round 1':x.status==='ASSESSMENT_SELECTED'?'Round 2':'Round 2'),stageHistory:x.stageHistory||[x.rosterStage||(x.status==='APPLIED'?'Round 1':'Round 2')],result:''}));
+          c.notifications=notes;
+        }));
+        renderCompanies();
+        renderAdminDeadlineAlerts();
+      } catch(error) { showToast(error.message); }
+    }
+
+    // Compensation display helpers (payType is 'Package', 'Stipend' or 'Stipend + Package')
+    function payLines(c) {
+      if (c.payType === 'Stipend') return `<div><strong>Stipend:</strong> ${c.salary}</div>`;
+      if (c.payType === 'Stipend + Package') return `<div><strong>Stipend:</strong> ${c.stipend}</div><div><strong>Package:</strong> ${c.salary}</div>`;
+      return `<div><strong>Package:</strong> ${c.salary}</div>`;
+    }
+
+    function metaHtml(c) {
+      const pay = c.payType === 'Stipend' ? [[c.salary, 'Stipend']]
+        : c.payType === 'Stipend + Package' ? [[c.stipend, 'Stipend'], [c.salary, 'Package']]
+        : [[c.salary, 'Package']];
+      const items = [
+        ...pay,
+        [c.location, 'Job Location'],
+        [c.employmentType, 'Employment Type'],
+        [c.designation, 'Designation'],
+        [c.openings, 'Openings'],
+        [c.duration, 'Duration'],
+        [c.ppo, 'PPO'],
+        [c.eligibleBranches, 'Eligible Branches'],
+        [c.batch, 'Eligible Batch'],
+        [c.bondDetails, 'Bond'],
+        [c.driveVenue, 'Drive Venue'],
+        [c.driveTime, 'Drive Time'],
+        [c.assessmentMode, 'Mode of Assessment'],
+        [roundNames(c).length, 'Rounds (Round 1 is roster)']
+      ].filter(([v]) => v !== undefined && v !== null && v !== '');
+      return items.map(([v, l]) => `<div><strong>${v}</strong>${l}</div>`).join('');
+    }
+
+    function onPayTypeChange() {
+      const type = document.getElementById('f_payType').value;
+      const stipendRow = document.getElementById('stipendRow');
+      const stipendInput = document.getElementById('f_stipend');
+      const label = document.getElementById('f_salaryLabel');
+      const salary = document.getElementById('f_salary');
+      stipendRow.style.display = type === 'Stipend + Package' ? 'block' : 'none';
+      stipendInput.required = type === 'Stipend + Package';
+      if (type === 'Stipend') { label.textContent = 'Stipend *'; salary.placeholder = 'e.g. 40,000 / month'; }
+      else if (type === 'Stipend + Package') { label.textContent = 'Package (on conversion) *'; salary.placeholder = 'e.g. 12 LPA'; }
+      else { label.textContent = 'Package / CTC *'; salary.placeholder = 'e.g. 12 LPA'; }
+    }
+
+    function fmtDate(d) {
+      return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function timeAgo(ts) {
+      const timestamp = typeof ts === 'number' ? ts : new Date(ts).getTime();
+      if (!Number.isFinite(timestamp)) return 'Time unavailable';
+      const diffMs = Math.max(0, Date.now() - timestamp);
+      const mins = Math.floor(diffMs / 60000);
+      if (mins < 1) return 'Just now';
+      if (mins < 60) return `${mins} min${mins === 1 ? '' : 's'} ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs} hour${hrs === 1 ? '' : 's'} ago`;
+      const days = Math.floor(hrs / 24);
+      if (days < 7) return `${days} day${days === 1 ? '' : 's'} ago`;
+      const weeks = Math.floor(days / 7);
+      return `${weeks} week${weeks === 1 ? '' : 's'} ago`;
+    }
+
+    function switchView(view) {
+      const views = { drives: 'drivesView', notifications: 'notifsView', students: 'studentsView', settings: 'settingsView' };
+      Object.entries(views).forEach(([key, id]) => { document.getElementById(id).style.display = view === key ? 'block' : 'none'; });
+      Object.entries({drives:'navDrives',notifications:'navNotifs',students:'navStudents',settings:'navSettings'}).forEach(([key,id]) => {
+        document.getElementById(id).classList.toggle('highlight', view === key);
+      });
+      if (view === 'notifications') { renderNotificationHistory(); renderAdminDeadlineAlerts(); loadAdminNotifications(); loadQuestionQueue(); }
+      if (view === 'students') loadStudentBatches();
+      if (view === 'settings') loadWhatsappStudents();
+    }
+
+    async function loadStudentBatches() {
+      const list = document.getElementById('studentBatchList');
+      list.innerHTML = '<p>Loading students…</p>';
+      try {
+        studentsLoaded = false;
+        await ensureStudentsLoaded();
+        renderStudentBatches();
+      } catch (error) { list.innerHTML = `<p>${escapeHtml(error.message)}</p>`; }
+    }
+
+    async function ensureStudentsLoaded() {
+      if (!studentsLoaded) {
+        registeredStudents = await adminRequest('/admin/students');
+        studentsLoaded = true;
+      }
+      return registeredStudents;
+    }
+
+    async function loadWhatsappStudents() {
+      const list = document.getElementById('whatsappSelectionList');
+      list.innerHTML = '<p>Loading registered students…</p>';
+      try { studentsLoaded = false; await ensureStudentsLoaded(); renderWhatsappSelection(); }
+      catch (error) { list.innerHTML = `<p>${escapeHtml(error.message)}</p>`; }
+    }
+
+    function changeWhatsappFilter() {
+      selectedWhatsappStudents.clear();
+      renderWhatsappSelection();
+    }
+
+    function matchingWhatsappStudents() {
+      const batch = document.getElementById('whatsappBatch').value;
+      const branch = document.getElementById('whatsappBranch').value;
+      return registeredStudents.filter(student => String(student.batchYear) === batch && String(student.branch || '').toUpperCase() === branch);
+    }
+
+    function renderWhatsappSelection() {
+      const students = matchingWhatsappStudents();
+      const list = document.getElementById('whatsappSelectionList');
+      if (!students.length) {
+        list.innerHTML = `<div style="padding:18px;background:#fff;border-radius:8px;color:#777;">No registered ${escapeHtml(document.getElementById('whatsappBatch').value)} ${escapeHtml(document.getElementById('whatsappBranch').value)} students found.</div>`;
+        return;
+      }
+      list.innerHTML = `<div style="margin-bottom:8px;font-size:13px;color:#507593;">Selected ${students.filter(s => selectedWhatsappStudents.has(String(s.id))).length} of ${students.length} students in this branch.</div>
+        <div style="max-height:340px;overflow:auto;background:#fff;border-radius:8px;padding:8px 14px;">
+          ${students.map(student => `<label style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eee;font-weight:500;margin:0;">
+            <input type="checkbox" style="width:auto;" ${selectedWhatsappStudents.has(String(student.id))?'checked':''} onchange="toggleWhatsappStudent('${escapeHtml(student.id)}',this.checked)">
+            <span style="flex:1;">${escapeHtml(student.name)} <small style="display:block;color:#777;">${escapeHtml(student.email)} · ${escapeHtml(student.phone || 'No phone on file')}</small></span>
+          </label>`).join('')}
+        </div>`;
+    }
+
+    function toggleWhatsappStudent(id, checked) {
+      if (checked) selectedWhatsappStudents.add(String(id)); else selectedWhatsappStudents.delete(String(id));
+      renderWhatsappSelection();
+    }
+
+    function selectVisibleWhatsappStudents(checked) {
+      matchingWhatsappStudents().forEach(student => checked ? selectedWhatsappStudents.add(String(student.id)) : selectedWhatsappStudents.delete(String(student.id)));
+      renderWhatsappSelection();
+    }
+
+    function vCardEscape(value) { return String(value || '').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;'); }
+
+    function prepareWhatsappGroup() {
+      const selected = registeredStudents.filter(student => selectedWhatsappStudents.has(String(student.id)));
+      const withPhone = selected.filter(student => student.phone);
+      if (!withPhone.length) { showToast('Select at least one student with a phone number.'); return; }
+      const batch = document.getElementById('whatsappBatch').value;
+      const branch = document.getElementById('whatsappBranch').value;
+      const groupName = `OnCampus ${batch} ${branch}`;
+      const cards = withPhone.map(student => `BEGIN:VCARD\nVERSION:3.0\nFN:${vCardEscape(student.name)}\nTEL;TYPE=CELL:${vCardEscape(student.phone)}\nEMAIL:${vCardEscape(student.email)}\nEND:VCARD`).join('\n');
+      const blob = new Blob([cards], {type:'text/vcard;charset=utf-8'});
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob); link.download = `${groupName.replace(/\s+/g,'-')}-contacts.vcf`; link.click();
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      const missing = selected.length - withPhone.length;
+      const text = `Hello! The placement cell is creating the ${groupName} WhatsApp group. Please join using the invite link shared by the admin.`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      document.getElementById('whatsappGroupStatus').textContent = `Downloaded ${withPhone.length} contacts for "${groupName}". Add them in WhatsApp, create the group, and share its invite link.${missing ? ` ${missing} selected student(s) have no saved phone number and were skipped.` : ''}`;
+    }
+
+    function renderStudentBatchesLegacy() {
+      const getBatch = student => String(student.batchYear ?? '').trim();
+      const getBranch = student => String(student.branch ?? '').trim().toUpperCase();
+      const branchFilter = document.getElementById('studentBranchFilter').value;
+      const batchFilter = document.getElementById('studentBatchFilter').value;
+      const students = registeredStudents.filter(student => {
+        const branch = getBranch(student);
+        const batch = getBatch(student);
+        const branchMatches = branchFilter === 'All' || (branchFilter === 'Unassigned' ? !branch : branch === branchFilter);
+        const batchMatches = batchFilter === 'All' || (batchFilter === 'Unassigned' ? !['2025','2026','2027','2028','2029','2030'].includes(batch) : batch === batchFilter);
+        return branchMatches && batchMatches;
+      });
+      document.getElementById('studentBatchList').innerHTML = students.length ? `
+        <div style="overflow-x:auto;background:#fff;border-radius:10px;padding:12px;">
+          <table style="width:100%;border-collapse:collapse;text-align:left;">
+            <thead><tr><th style="padding:10px;border-bottom:1px solid #ddd;">Name</th><th style="padding:10px;border-bottom:1px solid #ddd;">Phone</th><th style="padding:10px;border-bottom:1px solid #ddd;">Email</th><th style="padding:10px;border-bottom:1px solid #ddd;">Enrollment</th><th style="padding:10px;border-bottom:1px solid #ddd;">Branch</th><th style="padding:10px;border-bottom:1px solid #ddd;">Batch</th></tr></thead>
+            <tbody>${students.map(s => `<tr><td style="padding:10px;border-bottom:1px solid #eee;">${escapeHtml(s.name)}</td><td style="padding:10px;border-bottom:1px solid #eee;">${escapeHtml(s.phone || '—')}</td><td style="padding:10px;border-bottom:1px solid #eee;">${escapeHtml(s.email)}</td><td style="padding:10px;border-bottom:1px solid #eee;">${escapeHtml(s.enrollmentNumber || '—')}</td><td style="padding:10px;border-bottom:1px solid #eee;">${escapeHtml(s.branch || '—')}</td><td style="padding:10px;border-bottom:1px solid #eee;">${escapeHtml(getBatch(s))}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>` : '<div style="background:#fff;padding:20px;border-radius:10px;color:#777;">No students in this batch yet.</div>';
+    }
+
+    function normalizeStudentHeader(value) { return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+    function handleAllStudentsCsv(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.csv')) { showToast('Choose a CSV file exported from Excel'); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rows = parseCsv(String(reader.result));
+        if (rows.length < 2) { showToast('The CSV needs a header row and at least one student'); return; }
+        const headers = rows[0].map(normalizeStudentHeader);
+        const findColumn = (...aliases) => headers.findIndex(header => aliases.includes(header));
+        const columns = {
+          name: findColumn('name', 'studentname', 'fullname', 'nameofstudent', 'candidate'),
+          firstName: findColumn('firstname', 'givenname'),
+          lastName: findColumn('lastname', 'surname', 'familyname'),
+          phone: findColumn('phone', 'mobile', 'mobilenumber', 'phonenumber', 'contact', 'contactnumber'),
+          email: findColumn('email', 'emailid', 'mailid'),
+          enrollmentNumber: findColumn('enrollment', 'enrollmentno', 'enrollmentnumber', 'rollno', 'rollnumber', 'registrationnumber', 'studentid'),
+          branch: findColumn('branch', 'department', 'program', 'course'),
+          batchYear: findColumn('batch', 'batchyear', 'passingyear', 'graduationyear', 'yearofpassing')
+        };
+        const imported = rows.slice(1).map((row, index) => {
+          const value = key => columns[key] >= 0 ? String(row[columns[key]] || '').trim() : '';
+          const name = value('name') || [value('firstName'), value('lastName')].filter(Boolean).join(' ');
+          const student = { id:`upload-${Date.now()}-${index}`, name, phone:value('phone'), email:value('email'), enrollmentNumber:value('enrollmentNumber'), branch:value('branch'), batchYear:value('batchYear'), source:'CSV' };
+          return student;
+        }).filter(student => student.name || student.email || student.enrollmentNumber || student.phone);
+        if (!imported.length) { showToast('No student rows found. Check the CSV column headings.'); return; }
+        importedStudents = imported;
+        renderStudentBatches();
+        showToast(`Loaded ${imported.length} students from ${file.name}`);
+      };
+      reader.onerror = () => showToast('Could not read that CSV file');
+      reader.readAsText(file);
+    }
+
+    function renderStudentBatches() {
+      const batchOptions = ['2025','2026','2027','2028','2029','2030'];
+      const branchSelect = document.getElementById('studentBranchFilter');
+      const branchValue = branchSelect.value;
+      const branches = [...new Set([...registeredStudents, ...importedStudents].map(student => String(student.branch || '').trim().toUpperCase()).filter(Boolean))];
+      const preferredBranches = ['CSE','IT','CSE-DS','CSE-AIML'];
+      const branchOptions = [...preferredBranches, ...branches.filter(value => !preferredBranches.includes(value)).sort()];
+      branchSelect.innerHTML = `<option value="All">All branches</option>${branchOptions.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join('')}<option value="Unassigned">Unassigned</option>`;
+      if ([...branchOptions, 'All', 'Unassigned'].includes(branchValue)) branchSelect.value = branchValue;
+      const query = document.getElementById('studentSearch').value.trim().toLowerCase();
+      const branchFilter = branchSelect.value;
+      const batchFilter = document.getElementById('studentBatchFilter').value;
+      const studentsByKey = new Map();
+      [...registeredStudents, ...importedStudents].forEach(student => {
+        const enrollment = String(student.enrollmentNumber || '').replace(/\s/g, '').toLowerCase();
+        const email = String(student.email || '').trim().toLowerCase();
+        const key = enrollment ? `roll:${enrollment}` : email ? `email:${email}` : `${String(student.name || '').toLowerCase()}|${String(student.phone || '').replace(/\D/g, '')}`;
+        const previous = studentsByKey.get(key);
+        studentsByKey.set(key, previous ? {
+          ...student, ...previous,
+          phone: previous.phone || student.phone, email: previous.email || student.email,
+          enrollmentNumber: previous.enrollmentNumber || student.enrollmentNumber,
+          branch: previous.branch || student.branch, batchYear: previous.batchYear || student.batchYear,
+          source: 'Directory + CSV'
+        } : student);
+      });
+      const allStudents = [...studentsByKey.values()];
+      const hasIncompleteProfile = student => student.profileComplete === false || !String(student.branch || '').trim() || !['2024','2025','2026','2027','2028'].includes(String(student.batchYear || '').trim());
+      const matches = allStudents.filter(student => {
+        const branch = String(student.branch || '').trim().toUpperCase();
+        const batch = String(student.batchYear || '').trim();
+        const branchMatches = branchFilter === 'All' || (branchFilter === 'Unassigned' ? !branch : branch === branchFilter);
+        const batchMatches = batchFilter === 'All' || (batchFilter === 'Unassigned' ? !batchOptions.includes(batch) : batch === batchFilter);
+        const searchMatches = !query || Object.values(student).some(value => String(value ?? '').toLowerCase().includes(query));
+        return branchMatches && batchMatches && searchMatches;
+      });
+      visibleIncompleteProfileStudentIds = matches.filter(student => student.id && !String(student.id).startsWith('upload-') && hasIncompleteProfile(student) && !profileReminderSent.has(String(student.id))).map(student => String(student.id));
+      document.getElementById('studentDirectorySummary').innerHTML = `<span>Showing ${matches.length} of ${allStudents.length} students${importedStudents.length ? ` · ${importedStudents.length} loaded from CSV` : ''}. <strong>${visibleIncompleteProfileStudentIds.length}</strong> filtered account${visibleIncompleteProfileStudentIds.length === 1 ? '' : 's'} need profile details.</span><button type="button" class="edit-job-btn" style="margin:0;white-space:nowrap;" onclick="sendIncompleteProfileReminders(this)" ${visibleIncompleteProfileStudentIds.length ? '' : 'disabled'}>Send reminders${visibleIncompleteProfileStudentIds.length ? ` (${visibleIncompleteProfileStudentIds.length})` : ''}</button>`;
+      document.getElementById('studentBatchList').innerHTML = matches.length ? `
+        <div style="overflow:auto;background:#fff;border:1px solid #e7e4df;border-radius:12px;box-shadow:0 4px 18px rgba(2,46,74,.04);max-height:65vh;">
+          <table class="student-directory-table" style="width:100%;border-collapse:collapse;text-align:left;">
+            <thead><tr>${['Name','Phone','Email','Roll number','Branch','Batch','Profile'].map(label => `<th style="padding:12px 14px;border-bottom:1px solid #e5e7eb;">${label}</th>`).join('')}</tr></thead>
+            <tbody>${matches.map(student => {
+              const needsProfile = !String(student.branch || '').trim() || !['2025','2026','2027','2028','2029','2030'].includes(String(student.batchYear || '').trim());
+              const canRemind = student.id && !String(student.id).startsWith('upload-') && needsProfile;
+              const action = canRemind ? `<button type="button" class="edit-job-btn" style="white-space:nowrap;" onclick="sendProfileCompletionReminder('${escapeHtml(student.id)}',this)" ${profileReminderSent.has(String(student.id)) ? 'disabled' : ''}>${profileReminderSent.has(String(student.id)) ? 'Reminder sent' : 'Remind student'}</button>` : '<span style="color:#98a2b3;font-size:12px;">Complete</span>';
+              return `<tr><td style="padding:12px 14px;border-bottom:1px solid #f0f1f2;font-weight:600;color:#18384b;">${escapeHtml(student.name || '—')}${student.source ? `<span style="display:block;margin-top:3px;color:#82909a;font-size:10px;font-weight:500;">${escapeHtml(student.source)}</span>` : ''}</td><td style="padding:12px 14px;border-bottom:1px solid #f0f1f2;">${escapeHtml(student.phone || '—')}</td><td style="padding:12px 14px;border-bottom:1px solid #f0f1f2;">${escapeHtml(student.email || '—')}</td><td style="padding:12px 14px;border-bottom:1px solid #f0f1f2;">${escapeHtml(student.enrollmentNumber || '—')}</td><td style="padding:12px 14px;border-bottom:1px solid #f0f1f2;">${escapeHtml(student.branch || 'Unassigned')}</td><td style="padding:12px 14px;border-bottom:1px solid #f0f1f2;">${escapeHtml(student.batchYear || 'Unassigned')}</td><td style="padding:9px 14px;border-bottom:1px solid #f0f1f2;">${action}</td></tr>`;
+            }).join('')}</tbody>
+          </table>
+        </div>` : '<div style="background:#fff;padding:28px;border:1px solid #e7e4df;border-radius:12px;color:#667085;text-align:center;">No students match these filters. Try another search or clear a filter.</div>';
+    }
+
+    async function sendIncompleteProfileReminders(button) {
+      const studentIds = [...visibleIncompleteProfileStudentIds];
+      if (!studentIds.length) { showToast('No filtered student accounts need profile details'); return; }
+      if (button) { button.disabled = true; button.textContent = 'Sending reminders...'; }
+      try {
+        const result = await adminRequest('/admin/notifications', { method:'POST', body:JSON.stringify({
+          studentIds,
+          title:'Please complete your student profile',
+          message:'Your OnCampus profile is missing required information. Please open Profile, complete the fields marked required (including your education details, a social profile link, and resume), then save your changes.'
+        }) });
+        studentIds.forEach(id => profileReminderSent.add(String(id)));
+        showToast(`Profile reminders sent to ${result.notified} students`);
+        renderStudentBatches();
+      } catch (error) {
+        showToast(error.message);
+        renderStudentBatches();
+      }
+    }
+
+    async function sendProfileCompletionReminder(studentId, button) {
+      if (!studentId || profileReminderSent.has(String(studentId))) return;
+      if (button) { button.disabled = true; button.textContent = 'Sending...'; }
+      try {
+        const result = await adminRequest('/admin/notifications', { method:'POST', body:JSON.stringify({
+          studentId,
+          title:'Please complete your student profile',
+          message:'Your OnCampus profile is missing required information. Please open Profile, complete the fields marked required (including your education details, a social profile link, and resume), then save your changes.'
+        }) });
+        profileReminderSent.add(String(studentId));
+        showToast(`Profile reminder sent to ${result.notified === 1 ? 'the student' : `${result.notified} students`}`);
+        renderStudentBatches();
+      } catch (error) {
+        if (button) { button.disabled = false; button.textContent = 'Remind student'; }
+        showToast(error.message);
+      }
+    }
+
+    async function loadQuestionQueue() {
+      const list = document.getElementById('questionReviewList');
+      list.innerHTML = '<p>Loading questions…</p>';
+      try {
+        pendingQuestions = await adminRequest('/admin/questions/pending');
+        const badge = document.getElementById('pendingQuestionCount');
+        badge.textContent = pendingQuestions.length;
+        badge.style.display = pendingQuestions.length ? 'inline-flex' : 'none';
+        list.innerHTML = pendingQuestions.map(q => `
+          <div class="drive-card" style="cursor:default;margin-bottom:14px;">
+            <div class="job-id-tag">${escapeHtml(q.company)} · ${escapeHtml(q.category)} · ${escapeHtml(q.year)}</div>
+            <div style="font-size:14px;font-weight:700;margin:10px 0;">${escapeHtml(q.question)}</div>
+            <div style="font-size:12px;color:#666;margin-bottom:12px;">From ${escapeHtml(q.student?.name || 'Student')} · ${escapeHtml(q.student?.email || '')} · ${escapeHtml(q.student?.phone || 'No phone')}</div>
+            <div style="display:flex;gap:8px;"><button class="submit-btn" onclick="reviewQuestion('${escapeHtml(q.id)}','APPROVED')">Approve and post</button><button class="edit-job-btn" onclick="reviewQuestion('${escapeHtml(q.id)}','REJECTED')">Reject</button></div>
+          </div>`).join('') || '<div class="drive-card" style="cursor:default;color:#777;">No student questions are waiting for review.</div>';
+      } catch (error) { list.innerHTML = `<p>${escapeHtml(error.message)}</p>`; }
+    }
+
+    async function reviewQuestion(id, decision) {
+      try {
+        await adminRequest(`/admin/questions/${encodeURIComponent(id)}/review`, {method:'PATCH',body:JSON.stringify({decision})});
+        showToast(decision === 'APPROVED' ? 'Question approved and posted; student notified.' : 'Question rejected; student notified.');
+        await loadQuestionQueue();
+      } catch (error) { showToast(error.message); }
+    }
+
+    function renderNotificationHistory() {
+      const all = adminBroadcasts.map(n => ({ ...n, companyName:'All students', jobId:'Portal announcement' }));
+      companies.forEach(c => {
+        (c.notifications || []).forEach(n => all.push({ ...n, companyName: c.companyName, jobId: c.jobCode || c.jobId }));
+      });
+      all.sort((a, b) => new Date(b.sentAt).getTime() - new Date(a.sentAt).getTime());
+
+      const list = document.getElementById('notifHistoryList');
+      list.innerHTML = all.map(n => `
+        <div class="drive-card" style="cursor:default; margin-bottom:14px;">
+          <div class="job-id-tag">${escapeHtml(n.jobId)} · ${escapeHtml(n.companyName)}</div>
+          <div style="font-size:14px; font-weight:600; color:#111; margin-bottom:6px;">${escapeHtml(n.title || 'Placement update')}</div>
+          <div style="font-size:13px; color:#555; margin-bottom:6px;">${escapeHtml(n.message)}</div>
+          <div style="font-size:12px; color:#777;">Sent to ${Number(n.recipients) || 0} student${n.recipients === 1 ? '' : 's'} · ${timeAgo(n.sentAt)}</div>
+        </div>
+      `).join('') || '<div style="font-size:13px; color:#888;">No notifications sent yet.</div>';
+    }
+
+    function renderAdminDeadlineAlerts() {
+      const container = document.getElementById('adminDeadlineAlerts');
+      if (!container) return;
+      const now = Date.now();
+      const ended = companies.map(company => {
+        const deadline = company.lastDateToApply ? new Date(`${company.lastDateToApply}T23:59:59.999`) : null;
+        const deadlineEnded = deadline && !Number.isNaN(deadline.getTime()) && deadline.getTime() < now;
+        const manuallyClosed = company.status === 'Closed';
+        const eventAt = deadlineEnded ? deadline : new Date(company.updatedAt || now);
+        return { company, deadline, deadlineEnded, manuallyClosed, eventAt };
+      }).filter(item => item.deadlineEnded || item.manuallyClosed)
+        .sort((a, b) => b.eventAt - a.eventAt);
+      container.innerHTML = ended.length ? ended.map(({ company, deadline, deadlineEnded, manuallyClosed, eventAt }) => {
+        const isNew = now - eventAt.getTime() <= 7 * 24 * 60 * 60 * 1000;
+        const students = company.applicants || [];
+        const names = students.length ? `<ul class="admin-deadline-alert__students">${students.map(student => `<li>${escapeHtml(student.name || 'Unnamed student')}${student.enrollment ? ` - ${escapeHtml(student.enrollment)}` : ''}${student.linked === false ? ' · account not linked' : ''}</li>`).join('')}</ul>` : '<div style="margin:8px 0 10px;color:#667085;font-size:12px;">No registered students on this drive.</div>';
+        const eventLabel = deadlineEnded ? 'Application deadline ended' : 'Applications closed by admin';
+        const eventDate = deadlineEnded ? deadline : eventAt;
+        return `<article class="admin-deadline-alert"><div class="admin-deadline-alert__top">${escapeHtml(company.companyName)} · ${eventLabel}${isNew ? '<span class="admin-deadline-alert__new">New</span>' : ''}</div><div style="margin-top:4px;color:#667085;font-size:12px;">${eventDate.toLocaleDateString()} - ${students.length} registered student${students.length === 1 ? '' : 's'}</div>${names}<div class="admin-deadline-alert__actions"><button type="button" class="edit-job-btn" onclick="openCompanyStudents({stopPropagation(){}},'${escapeHtml(company.jobId)}')">Open registered roster</button><button type="button" class="edit-job-btn" onclick="openDetailModal('${escapeHtml(company.jobId)}')">Open drive card</button></div></article>`;
+      }).join('') : '<div style="padding:18px 12px;color:#667085;font-size:13px;background:#fbfaf8;border-radius:9px;">No closed drives or expired application deadlines.</div>';
+    }
+
+    async function loadAdminNotifications() {
+      try { adminBroadcasts = await adminRequest('/admin/notifications'); renderNotificationHistory(); }
+      catch (error) { showToast(error.message); }
+    }
+
+    async function sendAdminBroadcast(event) {
+      event.preventDefault();
+      const title = document.getElementById('broadcastTitle').value.trim();
+      const message = document.getElementById('broadcastMessage').value.trim();
+      const button = event.submitter;
+      if (!title || !message) return;
+      if (button) { button.disabled = true; button.textContent = 'Sending...'; }
+      try {
+        const result = await adminRequest('/admin/notifications', { method:'POST', body:JSON.stringify({ title, message }) });
+        event.target.reset();
+        showToast(`Notification sent to ${result.notified} students`);
+        await loadAdminNotifications();
+      } catch (error) { showToast(error.message); }
+      finally { if (button) { button.disabled = false; button.textContent = 'Send to all students'; } }
+    }
+
+    function renderCompanies() {
+      const grid = document.getElementById('cardGrid');
+      grid.innerHTML = '';
+      companies.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'drive-card' + (c.status === 'Closed' ? ' closed' : '');
+        div.onclick = () => openDetailModal(c.jobId);
+        div.innerHTML = `
+          <div class="job-id-tag">${escapeHtml(c.jobCode || c.jobId)}</div>
+          <div class="card-head">
+            <div>
+              <div class="company-title">${c.companyName}</div>
+              <div class="job-role-line">${c.jobRole || ''}</div>
+            </div>
+            <span class="badge-status ${c.status === 'Active' ? 'active' : 'closed'}">${c.status}</span>
+          </div>
+          <div class="details-row">
+            ${payLines(c)}
+            <div><strong>Location:</strong> ${c.location}</div>
+            <div><strong>Type:</strong> ${c.employmentType || '—'} &nbsp;·&nbsp; <strong>Openings:</strong> ${c.openings ?? '—'}</div>
+            <div><strong>Last Date:</strong> ${fmtDate(c.lastDateToApply)}</div>
+          </div>
+          <div class="applicant-count"><button type="button" class="student-count-toggle" onclick="openCompanyStudents(event, '${escapeHtml(c.jobId)}')">${c.applicants.length} students registered</button></div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function openCompanyStudents(event, jobId) {
+      event.stopPropagation();
+      const c = companies.find(job => job.jobId === jobId);
+      if (!c) return;
+      currentDetailJobId = jobId;
+      activeTab = 'All';
+      activeDriveBranch = 'All';
+      activeDriveBatch = 'All';
+      selectedIdx = new Set();
+      notifComposerOpen = false;
+      composerPrefill = '';
+      finalizeOpen = false;
+      renderDetailModal();
+      document.getElementById('studentsModalOverlay').classList.add('open');
+    }
+
+    async function handleCompanyRosterCsv(event, jobId, targetStageOverride = activeTab) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      try {
+        const extension = file.name.split('.').pop().toLowerCase();
+        let rows;
+        if (extension === 'csv') rows = parseCsv(await file.text());
+        else if (['xlsx','xls'].includes(extension) && window.XLSX) {
+          const workbook = window.XLSX.read(await file.arrayBuffer(), { type:'array' });
+          rows = window.XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header:1, raw:false, defval:'' });
+        } else { showToast('Choose an Excel (.xlsx/.xls) or CSV student list'); return; }
+        if (rows.length < 2) { showToast('The spreadsheet needs a header row and at least one student'); return; }
+        const c = companies.find(job => job.jobId === jobId);
+        if (!c) return;
+        const headers = rows[0].map(normalizeStudentHeader);
+        const rollColumn = headers.findIndex(value => ['enrollment','enrollmentno','enrollmentnumber','rollno','rollnumber','registrationnumber','studentid'].includes(value));
+        const emailColumn = headers.findIndex(value => ['email','emailid','mailid'].includes(value));
+        const nameColumn = headers.findIndex(value => ['name','studentname','fullname','nameofstudent','candidate'].includes(value));
+        const phoneColumn = headers.findIndex(value => ['phone','mobile','mobilenumber','phonenumber','contact','contactnumber'].includes(value));
+        const branchColumn = headers.findIndex(value => ['branch','department','program'].includes(value));
+        const batchColumn = headers.findIndex(value => ['batch','batchyear','year','graduationyear','passingyear'].includes(value));
+        if (rollColumn < 0 && emailColumn < 0 && nameColumn < 0 && phoneColumn < 0) { showToast('Include a student name, roll number, email, or phone column'); return; }
+        const parsedStudents = rows.slice(1).map(row => ({
+          name: nameColumn >= 0 ? String(row[nameColumn] || '').trim() : '',
+          enrollment: rollColumn >= 0 ? normEnroll(row[rollColumn]) : '',
+          email: emailColumn >= 0 ? String(row[emailColumn] || '').trim().toLowerCase() : '',
+          phone: phoneColumn >= 0 ? String(row[phoneColumn] || '').trim() : '',
+          branch: branchColumn >= 0 ? String(row[branchColumn] || '').trim().toUpperCase() : '',
+          batchYear: batchColumn >= 0 ? String(row[batchColumn] || '').trim() : ''
+        })).filter(student => student.name || student.enrollment || student.email || student.phone);
+        const uniqueStudents = new Map();
+        parsedStudents.forEach(student => {
+          const key = student.enrollment ? `roll:${student.enrollment}` : student.email ? `email:${student.email}` : student.phone ? `phone:${student.phone.replace(/\D/g, '')}` : `name:${student.name.toLowerCase()}|${student.batchYear}`;
+          if (!uniqueStudents.has(key)) uniqueStudents.set(key, student);
+        });
+        const students = [...uniqueStudents.values()];
+        if (!students.length) { showToast('No student identifiers found in that CSV'); return; }
+        const targetStage = targetStageOverride;
+        const result = await adminRequest(`/placement-drives/${encodeURIComponent(jobId)}/roster`, { method:'POST', body:JSON.stringify({ stage:targetStage, students }) });
+        const apps = await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/applications`);
+        c.applicants = apps.map(x => ({ applicationId:x.linked === false ? null : x.id, rosterId:x.rosterId||'', studentId:x.studentId||null, linked:x.linked !== false, name:x.name||x.email||'', email:x.email||'', enrollment:x.enrollment||'', phone:x.phone||'', branch:x.rosterBranch||x.branch||'', batchYear:x.rosterBatchYear||x.batchYear||'', round:x.rosterStage||(x.status==='REJECTED'?'Rejected':x.status==='FINAL_SELECTED'?'Selected':x.status==='APPLIED'?'Round 1':x.status==='ASSESSMENT_SELECTED'?'Round 2':'Round 2'), stageHistory:x.stageHistory||[x.rosterStage||(x.status==='APPLIED'?'Round 1':'Round 2')], result:'' }));
+        activeTab = targetStage === 'Registered' ? 'Registered' : targetStage;
+        selectedIdx = new Set();
+        renderCompanies();
+        renderDetailModal();
+        showToast(`${result.imported} roster rows saved${result.added ? `; ${result.added} added` : ''}${result.updated ? `; ${result.updated} existing roster rows updated` : ''}${result.duplicates ? `; ${result.duplicates} duplicate row${result.duplicates === 1 ? '' : 's'} skipped` : ''}`);
+      } catch (error) { showToast(error.message); }
+    }
+
+    function downloadCompanyStudents(jobId) {
+      const c = companies.find(job => job.jobId === jobId);
+      if (!c) return;
+      const quote = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+      const rows = [['Enrollment Number', 'Name', 'Email', 'Current Stage'], ...c.applicants.map(s => [s.enrollment, s.name, s.email, s.round])];
+      const blob = new Blob(['\uFEFF' + rows.map(row => row.map(quote).join(',')).join('\n')], { type:'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a'); link.href = url; link.download = `${c.companyName.replace(/\s+/g, '_')}_students.csv`; link.click(); URL.revokeObjectURL(url);
+    }
+
+    function openAddModal() { document.getElementById('addModalOverlay').classList.add('open'); renderRoundScheduleFields('f', document.getElementById('f_totalRounds').value); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function renderRoundScheduleFields(prefix, count, schedule = []) {
+      const mount = document.getElementById(`${prefix}_roundScheduleFields`);
+      if (!mount) return;
+      const total = Math.max(2, Math.min(20, Number(count) || 2));
+      mount.innerHTML = `<div style="grid-column:1/-1;font-size:12px;color:#667085;">Round 1 uses the Exam / Drive date above. Later round calendar events use 9:00 AM India time.</div>` + Array.from({ length:total - 1 }, (_, i) => {
+        const number = i + 2;
+        const saved = schedule.find(item => Number(item.roundNumber) === number);
+        const date = saved?.date || saved?.scheduledAt?.slice?.(0, 10) || '';
+        return `<div><label for="${prefix}_roundDate_${number}">Round ${number} date (optional)</label><input type="date" id="${prefix}_roundDate_${number}" value="${escapeHtml(date)}"><small style="display:block;color:#667085;margin-top:4px;">If left blank, you will be asked to set it before advancing students.</small></div>`;
+      }).join('');
+    }
+
+    async function submitAddCompany(e) {
+      e.preventDefault();
+      if (addingDrive) return;
+      const configuredRoundCount = Math.max(2, Math.min(20, parseInt(document.getElementById('f_totalRounds').value, 10) || 2));
+      const roundSchedule = Array.from({ length:configuredRoundCount - 1 }, (_, i) => ({ roundNumber:i + 2, date:document.getElementById(`f_roundDate_${i + 2}`)?.value || '' })).filter(item => item.date);
+      const timeHour = document.getElementById('f_timeHour').value;
+      const timeMinute = document.getElementById('f_timeMinute').value;
+      if ((timeHour && !timeMinute) || (!timeHour && timeMinute)) { showToast('Enter both the drive time hour and minute, or leave both blank'); return; }
+      const newJob = {
+        jobId: `JOB-2026-${String(jobCounter++).padStart(3, '0')}`,
+        companyName: document.getElementById('f_companyName').value,
+        status: 'Active',
+        jobRole: document.getElementById('f_jobRole').value,
+        designation: document.getElementById('f_designation').value,
+        employmentType: document.getElementById('f_employmentType').value,
+        payType: document.getElementById('f_payType').value,
+        stipend: document.getElementById('f_stipend').value,
+        openings: parseInt(document.getElementById('f_openings').value, 10) || 0,
+        duration: document.getElementById('f_duration').value,
+        ppo: document.getElementById('f_ppo').value,
+        eligibleBranches: document.getElementById('f_branches').value,
+        batch: document.getElementById('f_batch').value,
+        location: document.getElementById('f_location').value,
+        salary: document.getElementById('f_salary').value,
+        bondDetails: document.getElementById('f_bond').value || 'None',
+        lastDateToApply: document.getElementById('f_lastDate').value,
+        examDate: document.getElementById('f_examDate').value,
+        driveVenue: document.getElementById('f_driveVenue').value,
+        driveTime: readDriveTime('f'),
+        assessmentMode: document.getElementById('f_assessmentMode').value,
+        assessmentDetails: document.getElementById('f_assessmentDetails').value || '—',
+        totalRounds: configuredRoundCount,
+        roundSchedule,
+        descriptionText: document.getElementById('f_desc').value,
+        formUrl: document.getElementById('f_formUrl').value,
+        applicants: [],
+        notifications: []
+      };
+      const resourceFile = document.getElementById('f_resourcePdf')?.files?.[0];
+      const submitButton = e.currentTarget.querySelector('button[type="submit"]');
+      addingDrive = true;
+      pendingDriveCreationRequestId ||= (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+      if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Adding…'; }
+      try {
+        const result = await adminRequest('/placement-drives', { method: 'POST', body: JSON.stringify({ creationRequestId:pendingDriveCreationRequestId, companyName:newJob.companyName, jobRole:newJob.jobRole, salary:newJob.salary, description:newJob.descriptionText, formUrl:newJob.formUrl, bondDetails:newJob.bondDetails, location:newJob.location, employmentType:newJob.employmentType, eligibleBranches:newJob.eligibleBranches, eligibleBatch:newJob.batch, lastDateToApply:newJob.lastDateToApply, examDate:newJob.examDate, driveVenue:newJob.driveVenue, driveTime:newJob.driveTime, assessmentMode:newJob.assessmentMode, assessmentDetails:newJob.assessmentDetails, totalRounds:newJob.totalRounds, roundSchedule:newJob.roundSchedule, payType:newJob.payType, stipend:newJob.stipend, openings:newJob.openings, duration:newJob.duration, ppo:newJob.ppo }) });
+        if (resourceFile) {
+          try { result.resourcePdf = await postDrivePdf(result.id, resourceFile); }
+          catch (uploadError) { showToast(`Drive created, but PDF upload failed: ${uploadError.message}`); }
+        }
+        newJob.jobId = result.jobCode || newJob.jobId;
+        const createdDrive = fromApiJob(result);
+        if (!companies.some(company => company.jobId === createdDrive.jobId)) companies.unshift(createdDrive);
+        renderCompanies();
+      } catch (error) { showToast(error.message); return; }
+      finally { addingDrive = false; if (submitButton) { submitButton.disabled = false; submitButton.textContent = 'Add Company'; } }
+      pendingDriveCreationRequestId = null;
+      closeModal('addModalOverlay');
+      e.target.reset();
+      renderRoundScheduleFields('f', document.getElementById('f_totalRounds').value);
+      onPayTypeChange();
+      showToast(`${newJob.companyName} added — Job ID ${newJob.jobId}`);
+    }
+
+    // ---- Round flow (Section 3) ----
+    // Each student has one current stage plus a saved history of every stage visited.
+    // Earlier stage tabs retain their members; results and advancement always target the current stage.
+    function roundNames(c) { return Array.from({ length: Math.max(2, Math.min(20, Number(c.totalRounds) || 2)) }, (_, i) => `Round ${i + 1}`); }
+    function flowOf(c) { return ['Registered', ...roundNames(c), 'Selected']; }
+    function tabsOf(c) { return ['All', ...flowOf(c), 'Rejected']; }
+    function nextStageOf(c, stage) {
+      const f = flowOf(c), i = f.indexOf(stage);
+      return (i > -1 && i < f.length - 1) ? f[i + 1] : null;
+    }
+    function isWorkingStage(c, stage) { return roundNames(c).indexOf(stage) > 0; }
+    function studentInTab(student, tab) { return tab === 'All' ? true : (student.stageHistory || [student.round]).includes(tab === 'Registered' ? 'Round 1' : tab); }
+    function selectedRoundAdvance(c) {
+      let selected = [...selectedIdx].map(idx => c.applicants[idx]).filter(Boolean);
+      if (activeTab === 'Registered' || activeTab === 'Round 1') selected = selected.filter(student => student.round === 'Round 1');
+      if (!selected.length) return { candidates:[], stage:null, next:null };
+      const stages = new Set(selected.map(student => student.round));
+      if (stages.size !== 1) return { candidates:[], stage:null, next:null };
+      const [stage] = stages;
+      const activeStage = activeTab === 'Registered' ? 'Round 1' : activeTab;
+      if (activeTab !== 'All' && activeStage !== stage) return { candidates:[], stage:null, next:null };
+      if (!roundNames(c).includes(stage)) return { candidates:[], stage:null, next:null };
+      return { candidates:selected, stage, next:nextStageOf(c, stage) };
+    }
+
+    // Enrollment numbers are 11-digit STRINGS with a leading zero. Excel silently drops that zero, so restore it.
+    function normEnroll(v) {
+      let d = String(v ?? '').replace(/\D/g, '');
+      if (d.length === 10) d = '0' + d;
+      return d;
+    }
+    const QUALIFIED_WORDS = ['selected', 'qualified', 'cleared', 'shortlisted', 'pass', 'passed', 'yes', 'promoted'];
+    const NOT_QUALIFIED_WORDS = ['rejected', 'not selected', 'not qualified', 'not shortlisted', 'fail', 'failed', 'no', 'eliminated'];
+    function classifyResult(v) {
+      const x = String(v || '').trim().toLowerCase();
+      if (QUALIFIED_WORDS.includes(x)) return 'Qualified';
+      if (NOT_QUALIFIED_WORDS.includes(x)) return 'Not qualified';
+      return null;
+    }
+    function parseCsv(text) {
+      const rows = []; let row = [], cur = '', q = false;
+      text = text.replace(/^\uFEFF/, '');
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (q) {
+          if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+          else cur += ch;
+        } else if (ch === '"') q = true;
+        else if (ch === ',') { row.push(cur); cur = ''; }
+        else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+        else cur += ch;
+      }
+      if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+      return rows.filter(r => r.some(x => x.trim() !== ''));
+    }
+
+    let currentDetailJobId = null;
+    let activeTab = 'All';
+    let pendingDriveStatusChange = null;
+    let activeDriveBranch = 'All';
+    let activeDriveBatch = 'All';
+    let selectedIdx = new Set();
+    let notifComposerOpen = false;
+    let composerPrefill = '';
+    let finalizeOpen = false;
+    let advanceRoundOpen = false;
+    let advanceTargetStage = null;
+
+    function getJob() { return companies.find(j => j.jobId === currentDetailJobId); }
+
+    function openDetailModal(jobId) {
+      currentDetailJobId = jobId;
+      activeTab = 'All';
+      activeDriveBranch = 'All';
+      activeDriveBatch = 'All';
+      selectedIdx = new Set();
+      notifComposerOpen = false;
+      composerPrefill = '';
+      finalizeOpen = false;
+      advanceRoundOpen = false;
+      advanceTargetStage = null;
+      renderDetailModal();
+      document.getElementById('detailModalOverlay').classList.add('open');
+    }
+
+    function defaultQualifiedMsg(c, stage, next) {
+      if (next === 'Selected') return `Congratulations! You have been selected by ${c.companyName} for ${c.jobRole}. Offer details will follow by email.`;
+      const scheduled = (c.roundSchedule || []).find(item => Number(item.roundNumber) === Number(String(next).replace('Round ', '')));
+      const dateText = scheduled?.scheduledAt ? ` ${fmtDate(scheduled.scheduledAt)}.` : '';
+      if (stage === 'Registered') return `You are shortlisted for ${next} of the ${c.companyName} drive.${dateText} Please check your calendar and report on time.`;
+      return `Congratulations! You have cleared ${stage} of the ${c.companyName} drive and move on to ${next}.${dateText} Please check your calendar for the schedule.`;
+    }
+    function defaultRejectedMsg(c, stage) {
+      return stage === 'Registered'
+        ? `Thank you for registering for the ${c.companyName} drive. You have not been shortlisted for the next stage this time.`
+        : `Thank you for taking part in ${stage} of the ${c.companyName} drive. Unfortunately you have not been selected to move ahead.`;
+    }
+
+    function renderDetailModal() {
+      const c = getJob();
+      const body = document.getElementById('detailModalBody');
+      const studentsBody = document.getElementById('studentsModalBody');
+      const flowTabs = tabsOf(c);
+      if (!flowTabs.includes(activeTab)) activeTab = 'All';
+      const branches = [...new Set(c.applicants.map(student => String(student.branch || '').trim().toUpperCase()).filter(Boolean))].sort();
+      const batches = [...new Set(c.applicants.map(student => String(student.batchYear || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b, undefined, { numeric:true }));
+      if (activeDriveBranch !== 'All' && activeDriveBranch !== 'Unassigned' && !branches.includes(activeDriveBranch)) activeDriveBranch = 'All';
+      if (activeDriveBatch !== 'All' && activeDriveBatch !== 'Unassigned' && !batches.includes(activeDriveBatch)) activeDriveBatch = 'All';
+      const passesDriveFilters = driveStudentMatchesFilters;
+      const filteredApplicants = c.applicants.filter(passesDriveFilters);
+      const driveFiltersHtml = `<div class="selection-filters">
+        <label class="selection-filter">Branch<select onchange="setDriveStudentFilter('branch',this.value)"><option value="All" ${activeDriveBranch === 'All' ? 'selected' : ''}>All branches</option>${branches.map(branch => `<option value="${escapeHtml(branch)}" ${activeDriveBranch === branch ? 'selected' : ''}>${escapeHtml(branch)}</option>`).join('')}<option value="Unassigned" ${activeDriveBranch === 'Unassigned' ? 'selected' : ''}>Unassigned</option></select></label>
+        <label class="selection-filter">Batch<select onchange="setDriveStudentFilter('batch',this.value)"><option value="All" ${activeDriveBatch === 'All' ? 'selected' : ''}>All batches</option>${batches.map(batch => `<option value="${escapeHtml(batch)}" ${activeDriveBatch === batch ? 'selected' : ''}>${escapeHtml(batch)}</option>`).join('')}<option value="Unassigned" ${activeDriveBatch === 'Unassigned' ? 'selected' : ''}>Unassigned</option></select></label>
+      </div>`;
+
+      const tabsHtml = flowTabs.map(tab => {
+        const count = tab === 'All' ? filteredApplicants.length : filteredApplicants.filter(s => studentInTab(s, tab)).length;
+        return `<button class="round-tab-btn ${activeTab === tab ? 'active' : ''}" onclick="switchTab('${tab}')">${tab} <span class="count">(${count})</span></button>`;
+      }).join('');
+
+      const visible = filteredApplicants
+        .map((s, idx) => ({ s, idx }))
+        .filter(({ s }) => studentInTab(s, activeTab))
+        .map(({ s }) => ({ s, idx: c.applicants.indexOf(s) }));
+      const allVisibleChecked = visible.length > 0 && visible.every(({ idx }) => selectedIdx.has(idx));
+
+      const selectAllRow = `
+        <div class="select-all-row">
+          <button type="button" class="select-all-button" ${visible.length ? '' : 'disabled'} onclick="toggleSelectAll(${!allVisibleChecked})">${allVisibleChecked ? 'Clear selection' : 'Select all students'}</button>
+          <span>${visible.length} students in this list</span>
+        </div>`;
+
+      const studentRows = visible.map(({ s, idx }) => {
+        const tagClass = s.round === 'Selected' ? 'selected-tag' : (s.round === 'Rejected' ? 'rejected-tag' : '');
+        const linkTag = s.linked === false ? '<span class="round-tag" style="background:#fff7ed;color:#9a3412;">Account not linked</span>' : '';
+        const resTag = s.result === 'Qualified' ? '<span class="round-tag qual-tag">? Qualified</span>'
+          : s.result === 'Not qualified' ? '<span class="round-tag nqual-tag">— Not qualified</span>' : '';
+        return `
+          <div class="student-row ${s.round === 'Rejected' ? 'rejected' : ''}">
+            <div class="student-row-main">
+              <input type="checkbox" class="student-check" ${selectedIdx.has(idx) ? 'checked' : ''} ${activeTab !== 'All' && activeTab !== 'Registered' && activeTab !== 'Round 1' && s.round !== activeTab ? 'disabled' : ''} onchange="toggleStudentCheck(${idx})">
+              <div class="student-info">
+                <strong>${esc(s.name)}</strong>
+                ${esc(s.enrollment)}
+                ${s.email ? `<span>${esc(s.email)}</span>` : ''} ${s.phone ? `<span>${esc(s.phone)}</span>` : ''}
+                <span class="round-tag ${tagClass}">${esc(s.round)}</span> ${linkTag} ${resTag}
+              </div>
+            </div>
+          </div>`;
+      }).join('') || '<div style="font-size:13px; color:#888; padding: 6px 0 14px;">No students in this list.</div>';
+
+      // ---- Stage panel (changes with the active tab) ----
+      const working = isWorkingStage(c, activeTab);
+      const inStage = working ? filteredApplicants.filter(s => s.round === activeTab) : [];
+      const qn = inStage.filter(s => s.result === 'Qualified').length;
+      const nqn = inStage.filter(s => s.result === 'Not qualified').length;
+      const pend = inStage.length - qn - nqn;
+      const nextName = working ? nextStageOf(c, activeTab) : null;
+      const exportLabel = activeTab === 'All' ? 'Export All Students' : `Export ${activeTab} List`;
+      const selectedAdvance = selectedRoundAdvance(c);
+      const moveTargetLabel = selectedAdvance.next || (activeTab === 'All' || activeTab === 'Registered' || activeTab === 'Round 1' ? 'Round 2' : (nextStageOf(c, activeTab) || 'Selected'));
+      const moveDisabled = selectedIdx.size === 0 || !selectedAdvance.next;
+
+      let stageTitle, stageHint, stageButtons = `<button type="button" class="update-btn" onclick="downloadApplicantCsv()">${exportLabel}</button>
+        <label class="update-btn" style="cursor:pointer;margin:0;">Import Student List<input type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none;" onchange="handleCompanyRosterCsv(event,'${escapeHtml(c.jobId)}','Registered')"></label>`;
+      if (/^Round (?:[2-9]|1\d|20)$/.test(activeTab) || activeTab === 'Selected') stageButtons += `<label class="update-btn" style="cursor:pointer;margin:0;">Import ${activeTab === 'Selected' ? 'Qualified' : escapeHtml(activeTab)} List<input type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none;" onchange="handleCompanyRosterCsv(event,'${escapeHtml(c.jobId)}')"></label>`;
+      if (activeTab === 'Registered') {
+        stageTitle = 'Registered students · Round 1';
+        stageHint = 'This is the original Round 1 registration list. Students remain here after advancing to later rounds.';
+        stageButtons += `<button type="button" class="update-btn" onclick="notifyAllInTab()">Notify registered students</button>`;
+      } else if (activeTab === 'Round 1') {
+        stageTitle = 'Round 1 roster';
+        stageHint = 'This list is populated automatically from Registered. Selection processing begins in Round 2.';
+        stageButtons += `<button type="button" class="update-btn" onclick="notifyAllInTab()">Notify Round 1 students</button>`;
+      } else if (working) {
+        const idxR = roundNames(c).indexOf(activeTab);
+        stageTitle = `${activeTab} of ${roundNames(c).length}`;
+        stageHint = `${inStage.length} here — <b>${qn}</b> qualified — <b>${nqn}</b> not qualified — <b>${pend}</b> awaiting result.<br>
+          Mark Qualified moves checked students directly to <b>Selected</b>; Reject removes them. Move to ${escapeHtml(nextName || 'Selected')} advances one stage.`;
+        stageButtons += `<button type="button" class="update-btn" onclick="notifyAllInTab()">Notify all ${escapeHtml(activeTab)}</button>`;
+      } else if (activeTab === 'All') {
+        stageTitle = 'All students';
+        stageHint = 'Registered students automatically enter Round 1. Pick Round 2 or a later round to import a roster, review results, finalize, and notify that stage.';
+      } else {
+        stageTitle = activeTab === 'Selected' ? 'Qualified students' : 'Removed / rejected students';
+        stageHint = `${visible.length} student${visible.length === 1 ? '' : 's'} in this list.`;
+        stageButtons += `<button type="button" class="update-btn" onclick="notifyAllInTab()">Notify all ${activeTab === 'Selected' ? 'Qualified' : escapeHtml(activeTab)}</button>`;
+      }
+
+      const finalizePanel = (finalizeOpen && working) ? (() => {
+        const q = inStage.filter(s => s.result === 'Qualified').length;
+        const n = inStage.filter(s => s.result === 'Not qualified').length;
+        const nextRoundNumber = /^Round (\d+)$/.exec(nextName || '');
+        const nextRoundSchedule = nextRoundNumber ? (c.roundSchedule || []).find(item => Number(item.roundNumber) === Number(nextRoundNumber[1])) : null;
+        const nextRoundDate = nextRoundSchedule?.scheduledAt?.slice?.(0, 10) || '';
+        const roundDateField = q > 0 && nextRoundNumber ? `<label for="fin_roundDate" style="display:block;margin-top:10px;">${escapeHtml(nextName)} date *</label><input type="date" id="fin_roundDate" value="${escapeHtml(nextRoundDate)}" required><small style="display:block;color:#667085;margin-top:4px;">Set the date before shortlisted students are notified and advanced. Calendar time: 9:00 AM India time.</small>` : '';
+        return `
+        <div class="finalize-panel">
+          <div class="section-label" style="margin-bottom:8px;">Finalize ${activeTab}</div>
+          <div style="font-size:13px; color:#444; margin-bottom:8px;">
+            <b>${q}</b> will move to <b>${nextName}</b> — <b>${n}</b> will be removed — <b>${pend}</b> awaiting result stay in ${activeTab}.
+          </div>
+          ${roundDateField}
+          <label class="notify-check" style="margin-top:6px;"><input type="checkbox" id="fin_notifyQ" checked ${q === 0 ? 'disabled' : ''} style="width:18px;height:18px;accent-color:#022E4A;"> Notify the ${q} qualified</label>
+          <textarea id="fin_msgQ" rows="2">${esc(defaultQualifiedMsg(c, activeTab, nextName))}</textarea>
+          <label class="notify-check" style="margin-top:10px;"><input type="checkbox" id="fin_notifyN" checked ${n === 0 ? 'disabled' : ''} style="width:18px;height:18px;accent-color:#022E4A;"> Notify the ${n} not selected</label>
+          <textarea id="fin_msgN" rows="2">${esc(defaultRejectedMsg(c, activeTab))}</textarea>
+          <button class="notif-send-btn" style="margin-top:10px;" onclick="confirmFinalize()">Finalize &amp; Notify</button>
+          <button class="notif-cancel-btn" onclick="closeFinalize()">Cancel</button>
+        </div>`;
+      })() : '';
+
+      const selectedStageForNotice = selectedRoundAdvance(c).stage;
+      const activeRoundMatch = /^Round ([2-9]\d*)$/.exec(activeTab) || /^Round ([2-9]\d*)$/.exec(selectedStageForNotice || '');
+      const activeRoundSchedule = activeRoundMatch ? (c.roundSchedule || []).find(item => Number(item.roundNumber) === Number(activeRoundMatch[1])) : null;
+      const notifRoundDateField = notifComposerOpen && activeRoundMatch && Number(activeRoundMatch[1]) >= 2
+        ? `<label for="notif_roundDate" style="display:block;margin:8px 0 4px;color:#52616b;font-size:12px;">${escapeHtml(activeTab)} date *</label><input type="date" id="notif_roundDate" value="${escapeHtml(activeRoundSchedule?.scheduledAt?.slice?.(0, 10) || '')}" required><small style="display:block;color:#667085;margin:4px 0 10px;">Required to add this round to selected students’ calendars. Calendar time: 9:00 AM India time.</small>`
+        : '';
+      const advancePanel = advanceRoundOpen && advanceTargetStage ? (() => {
+        const targetRound = /^Round (\d+)$/.exec(advanceTargetStage);
+        const existing = targetRound ? (c.roundSchedule || []).find(item => Number(item.roundNumber) === Number(targetRound[1])) : null;
+        return `<div class="finalize-panel"><div class="section-label">Advance selected students to ${escapeHtml(advanceTargetStage)}</div>${targetRound ? `<label for="advance_roundDate" style="display:block;margin:8px 0 4px;">${escapeHtml(advanceTargetStage)} date *</label><input type="date" id="advance_roundDate" value="${escapeHtml(existing?.scheduledAt?.slice?.(0, 10) || '')}" required><small style="display:block;color:#667085;margin:4px 0 10px;">Calendar time: 9:00 AM India time.</small>` : ''}<label for="advance_roundMessage">Notification message</label><textarea id="advance_roundMessage" rows="3">${escapeHtml(defaultQualifiedMsg(c, selectedRoundAdvance(c).stage, advanceTargetStage))}</textarea><button type="button" class="notif-send-btn" style="margin-top:10px;" onclick="confirmRoundAdvance()">Save date &amp; notify</button><button type="button" class="notif-cancel-btn" onclick="cancelRoundAdvance()">Cancel</button></div>`;
+      })() : '';
+
+      const logHtml = (c.notifications || []).slice().reverse().map(n => `
+        <div class="notif-log-item"><strong>${esc(n.message)}</strong>Sent to ${n.recipients} student${n.recipients === 1 ? '' : 's'} · ${timeAgo(n.sentAt)}</div>
+      `).join('') || '<div style="font-size:12px; color:#999;">No notifications sent yet for this job.</div>';
+
+      const noSel = selectedIdx.size === 0 ? 'disabled' : '';
+      const noWorkflowSel = selectedIdx.size === 0 || activeTab === 'Registered' || activeTab === 'Round 1' ? 'disabled' : '';
+      const scheduledRoundSummary = (c.roundSchedule || []).slice().sort((a, b) => a.roundNumber - b.roundNumber).map(item => `<span><b>Round ${item.roundNumber}:</b> ${fmtDate(item.scheduledAt)}</span>`).join(' &nbsp; · &nbsp; ');
+
+      body.innerHTML = `
+        <button class="modal-close" onclick="closeModal('detailModalOverlay')">×</button>
+        <div class="job-id-tag">${escapeHtml(c.jobCode || c.jobId)}</div>
+        <div class="detail-head">
+          <div>
+            <h2>${c.companyName}</h2>
+            <div class="job-role-line">${c.jobRole || ''}</div>
+          </div>
+          <span class="badge-status ${c.status === 'Active' ? 'active' : 'closed'}">${c.status}</span>
+        </div>
+
+        <div class="detail-meta">${metaHtml(c)}</div>
+        <button type="button" class="edit-job-btn" onclick="openEditModal()">Edit Job Details</button>
+        <button type="button" class="edit-job-btn" style="margin-left:8px;" onclick="toggleJobStatus()">${c.status === 'Active' ? 'Close Applications' : 'Reopen Applications'}</button>
+        <div class="notify-box" style="margin-top:12px;">
+          <strong>Student PDF resource</strong>
+          <div style="font-size:12px;color:#666;margin:6px 0;">${c.resourcePdf ? `Current file: ${escapeHtml(c.resourcePdf.fileName)}` : 'No PDF uploaded yet.'}</div>
+          <input id="driveResourceFile" type="file" accept="application/pdf,.pdf" aria-label="Choose a PDF resource for students">
+          <button type="button" class="edit-job-btn" style="margin-top:8px;" onclick="uploadDriveResource()">Upload PDF for students</button>
+        </div>
+
+        <div class="desc-box">${c.descriptionText}<br><em style="color:#888;">Assessment: ${c.assessmentDetails}</em></div>
+
+        <div class="section-label">Drive Dates (postpone / reschedule)</div>
+        <div class="date-update-row">
+          <div class="form-group">
+            <label>Last Date to Apply</label>
+            <input type="date" id="edit_lastDate" value="${c.lastDateToApply}">
+          </div>
+          <div class="form-group">
+            <label>Exam / Interview Date</label>
+            <input type="date" id="edit_examDate" value="${c.examDate}">
+          </div>
+        </div>
+        <div class="date-update-row" style="margin-top:-8px;">
+          <div class="form-group" style="flex:2;">
+            <label>Reason / note for students (optional)</label>
+            <input type="text" id="edit_dateNote" placeholder="e.g. Postponed due to a university holiday">
+          </div>
+          <label class="notify-check-inline"><input type="checkbox" id="edit_dateNotify" checked style="width:18px; height:18px; accent-color:#022E4A;"> Notify ${c.applicants.length} registered</label>
+          <button class="update-btn" onclick="updateDates()">Save Date Change</button>
+        </div>
+        <div class="notify-box" style="margin-top:10px;"><strong>Round schedule</strong><div style="font-size:13px;color:#52616b;margin-top:6px;">${scheduledRoundSummary || 'Round dates will appear here.'}</div></div>
+
+        <section id="selectionProcessPanel">        <div class="section-label">Selection Process · ${roundNames(c).length} rounds (${c.applicants.length} students)</div>
+
+        <div class="round-tabs">${tabsHtml}</div>
+        ${driveFiltersHtml}
+
+        <div class="import-box">
+          <div class="import-title">${stageTitle}</div>
+          <div class="import-hint">${stageHint}</div>
+          <div class="import-actions">${stageButtons}</div>
+        </div>
+        <div class="action-bar">
+          <div class="action-status">${selectedIdx.size === 0 ? 'Select students to enable actions.' : `${selectedIdx.size} student${selectedIdx.size === 1 ? '' : 's'} selected`}</div>
+          <div class="action-buttons">
+            <button class="btn-qual" ${noWorkflowSel} onclick="markSelected()">Mark Qualified</button>
+            <button class="btn-advance" ${moveDisabled ? 'disabled' : ''} onclick="moveSelectedForward()">Move to ${escapeHtml(moveTargetLabel)}</button>
+            <button class="btn-remove" ${noWorkflowSel} onclick="rejectSelected()">Reject</button>
+            <button class="btn-notify" ${noSel} onclick="openNotifComposer()">Send Notification</button>
+          </div>
+        </div>
+
+        <div class="notif-composer ${notifComposerOpen ? 'show' : ''}">
+          <div class="notif-composer__head"><span class="notif-composer__title">Send a message with this notification</span><span class="notif-composer__count">${selectedIdx.size} selected</span></div>
+          ${notifRoundDateField}
+          <label for="notifMessage" style="margin:0;color:#52616b;font-size:12px;">Message</label>
+          <textarea id="notifMessage" rows="3" maxlength="2000" placeholder="Write the update these students should receive...">${esc(composerPrefill)}</textarea>
+          <div class="notif-composer__actions"><button class="notif-send-btn" onclick="sendNotificationToSelected()">Send notification</button><button class="notif-cancel-btn" style="margin-left:0;padding:8px 10px;" onclick="closeNotifComposer()">Cancel</button></div>
+        </div>
+
+        ${advancePanel}
+
+        ${selectAllRow}
+        ${studentRows}
+
+        <div class="section-label" style="margin-top: 24px;">Notification Log</div>
+        ${logHtml}</section>
+      `;
+      studentsBody.innerHTML = `
+        <button type="button" class="modal-close" aria-label="Close" onclick="closeModal('studentsModalOverlay')">X</button>
+        <div class="job-id-tag">${escapeHtml(c.jobCode || c.jobId)} - ${escapeHtml(c.companyName)}</div>
+        <div class="header-bar" style="margin-bottom:12px;">
+          <div><h2 style="margin:0;color:#022E4A;">Registered students</h2><p style="margin:5px 0 0;color:#667085;font-size:13px;">${c.applicants.length} student${c.applicants.length === 1 ? '' : 's'} registered</p></div>
+        </div>
+        <div id="studentSelectionMount"></div>`;
+      const selectionPanel = body.querySelector('#selectionProcessPanel');
+      if (selectionPanel) studentsBody.querySelector('#studentSelectionMount').appendChild(selectionPanel);
+    }
+
+    function setDriveStudentFilter(kind, value) {
+      if (kind === 'branch') activeDriveBranch = value;
+      if (kind === 'batch') activeDriveBatch = value;
+      selectedIdx = new Set();
+      renderDetailModal();
+    }
+
+    function driveStudentMatchesFilters(student) {
+      const branch = String(student.branch || '').trim().toUpperCase();
+      const batch = String(student.batchYear || '').trim();
+      return (activeDriveBranch === 'All' || (activeDriveBranch === 'Unassigned' ? !branch : branch === activeDriveBranch))
+        && (activeDriveBatch === 'All' || (activeDriveBatch === 'Unassigned' ? !batch : batch === activeDriveBatch));
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      selectedIdx = new Set();
+      notifComposerOpen = false;
+      composerPrefill = '';
+      finalizeOpen = false;
+      advanceRoundOpen = false;
+      advanceTargetStage = null;
+      renderDetailModal();
+    }
+
+    function toggleStudentCheck(idx) {
+      if (selectedIdx.has(idx)) selectedIdx.delete(idx); else selectedIdx.add(idx);
+      renderDetailModal();
+    }
+
+    function toggleSelectAll(checked) {
+      const c = getJob();
+      c.applicants.forEach((s, idx) => {
+        if (studentInTab(s, activeTab) && driveStudentMatchesFilters(s) && (!isWorkingStage(c, activeTab) || s.round === activeTab)) {
+          if (checked) selectedIdx.add(idx); else selectedIdx.delete(idx);
+        }
+      });
+      renderDetailModal();
+    }
+
+    // Export the current tab. Enrollment is written as ="0457..." so Excel keeps the leading zero.
+    function downloadApplicantCsv() {
+      const c = getJob();
+      const list = c.applicants.filter(s => studentInTab(s, activeTab) && driveStudentMatchesFilters(s));
+      const q = f => `"${String(f).replace(/"/g, '""')}"`;
+      const lines = [['Enrollment Number', 'Name', 'Current Stage', 'Result'].map(q).join(',')];
+      list.forEach(s => lines.push([`="${s.enrollment}"`, q(s.name), q(s.round), q(s.result || '')].join(',')));
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${c.companyName.replace(/\s+/g, '_')}_${activeTab.replace(/\s+/g, '')}_list.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Import results for the ACTIVE stage only: the last column says Selected / Rejected (or Qualified / Not qualified, Pass / Fail...).
+    function handleCsvImport(event) {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      const c = getJob();
+      const stage = activeTab;
+      if (!isWorkingStage(c, stage)) { showToast('Open the Registered or a Round tab first'); return; }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rows = parseCsv(String(reader.result));
+        let marked = 0, notFound = 0, wrongStage = 0, invalid = 0, blank = 0;
+        rows.forEach(cols => {
+          if (String(cols[0]).toLowerCase().includes('enrollment')) return; // header row
+          const en = normEnroll(cols[0]);
+          if (!en) return;
+          const student = c.applicants.find(s => s.enrollment === en);
+          if (!student) { notFound++; return; }
+          if (student.round !== stage) { wrongStage++; return; }
+          const raw = String(cols[cols.length - 1] || '').trim();
+          if (!raw) { blank++; return; }
+          const res = classifyResult(raw);
+          if (!res) { invalid++; return; }
+          student.result = res;
+          marked++;
+        });
+        renderDetailModal();
+        showToast(`Import done: ${marked} marked, ${notFound} not found, ${wrongStage} not in ${stage}, ${invalid} unrecognised, ${blank} blank`);
+      };
+      reader.readAsText(file);
+    }
+
+    async function markSelected() {
+      const c = getJob();
+      let count = 0;
+      for (const idx of selectedIdx) {
+        const student = c.applicants[idx];
+        try {
+          if (student.linked === false) {
+            await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/roster/${encodeURIComponent(student.rosterId)}`, { method:'PATCH', body:JSON.stringify({ stage:'Selected' }) });
+          } else {
+            await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/applications/${encodeURIComponent(student.applicationId)}`, { method:'PATCH', body:JSON.stringify({ status:'FINAL_SELECTED', stage:'Selected' }) });
+          }
+          student.round = 'Selected';
+          student.result = null;
+          count++;
+        } catch(error) { showToast(error.message); }
+      }
+      selectedIdx = new Set();
+      renderDetailModal();
+      renderCompanies();
+      showToast(`${count} student${count === 1 ? '' : 's'} moved directly to Selected`);
+    }
+
+    // Manual override: push chosen students one stage forward (still only one stage at a time).
+    async function moveSelectedForward() {
+      const c = getJob();
+      const advance = selectedRoundAdvance(c);
+      const candidates = advance.candidates;
+      const next = advance.next;
+      if (!candidates.length || !next) { showToast('Select students in the current round first'); return; }
+      if (/^Round \d+$/.test(next)) {
+        advanceTargetStage = next;
+        advanceRoundOpen = true;
+        notifComposerOpen = false;
+        finalizeOpen = false;
+        renderDetailModal();
+        return;
+      }
+      let count = 0;
+      for (const student of candidates) {
+        try {
+          if (student.linked === false) await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/roster/${encodeURIComponent(student.rosterId)}`, { method:'PATCH', body:JSON.stringify({ stage:next }) });
+          else await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/applications/${encodeURIComponent(student.applicationId)}`, { method:'PATCH', body:JSON.stringify({ status:'FINAL_SELECTED', stage:next }) });
+          student.round = next; student.result = null; count++;
+        } catch(error) { showToast(error.message); }
+      }
+      selectedIdx = new Set();
+      renderDetailModal();
+      renderCompanies();
+      showToast(`${count} student${count === 1 ? '' : 's'} moved to Selected`);
+    }
+
+    function cancelRoundAdvance() {
+      advanceRoundOpen = false;
+      advanceTargetStage = null;
+      renderDetailModal();
+    }
+
+    async function confirmRoundAdvance() {
+      const c = getJob();
+      const candidates = selectedRoundAdvance(c).candidates;
+      const next = advanceTargetStage;
+      const nextRound = /^Round (\d+)$/.exec(next || '');
+      if (!candidates.length || !nextRound) { showToast('Select students in the current round first'); return; }
+      const date = document.getElementById('advance_roundDate')?.value;
+      const note = document.getElementById('advance_roundMessage')?.value.trim();
+      if (!date) { showToast(`Choose a date for ${next} before notifying students`); return; }
+      if (!note) { showToast('Write the notification message'); return; }
+      const applicationIds = candidates.filter(student => student.linked !== false).map(student => student.applicationId).filter(Boolean);
+      if (!applicationIds.length) { showToast('These roster entries need linked student accounts before a round notification can be sent'); return; }
+      const message = `${note}\n${next} date: ${fmtDate(date)} at 9:00 AM India time. Check your calendar.`;
+      try {
+        const scheduled = await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/round-schedule/${nextRound[1]}`, { method:'POST', body:JSON.stringify({ date, applicationIds }) });
+        c.roundSchedule = (c.roundSchedule || []).filter(item => Number(item.roundNumber) !== Number(nextRound[1]));
+        c.roundSchedule.push({ roundNumber:Number(nextRound[1]), scheduledAt:scheduled.scheduledAt, eventId:scheduled.eventId });
+        let count = 0;
+        for (const student of candidates) {
+          if (student.linked === false) {
+            await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/roster/${encodeURIComponent(student.rosterId)}`, { method:'PATCH', body:JSON.stringify({ stage:next }) });
+          } else {
+            await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/applications/${encodeURIComponent(student.applicationId)}`, { method:'PATCH', body:JSON.stringify({ status:Number(nextRound[1]) === 2 ? 'ASSESSMENT_SELECTED' : 'INTERVIEW_SELECTED', stage:next, note:message }) });
+          }
+          student.round = next;
+          student.stageHistory = [...new Set([...(student.stageHistory || []), next])];
+          student.result = null;
+          count++;
+        }
+        advanceRoundOpen = false;
+        advanceTargetStage = null;
+        selectedIdx = new Set();
+        c.notifications = c.notifications || [];
+        c.notifications.unshift({ message, recipients:applicationIds.length, sentAt:Date.now() });
+        renderDetailModal();
+        renderCompanies();
+        const calendarSync = scheduled.calendarSync;
+        const firstSyncError = calendarSync?.errors?.[0];
+        const syncWarning = calendarSync?.error
+          ? ` Round event sync failed: ${escapeHtml(calendarSync.error)}.`
+          : calendarSync?.failed
+            ? ` ${calendarSync.failed} Google Calendar sync${calendarSync.failed === 1 ? '' : 's'} failed${firstSyncError ? `; first error: ${escapeHtml(firstSyncError)}` : ''}. Students can retry with Sync Now.`
+            : '';
+        showToast(`${count} student${count === 1 ? '' : 's'} moved to ${next} and notified${syncWarning}`);
+      } catch(error) { showToast(error.message); await loadCompanies(); }
+    }
+
+    async function rejectSelected() {
+      const c = getJob();
+      if (!confirm(`Remove ${selectedIdx.size} student(s) from the process? They will be moved to Rejected.`)) return;
+      for (const idx of selectedIdx) { const s=c.applicants[idx]; try { if (s.linked === false) await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/roster/${encodeURIComponent(s.rosterId)}`, { method:'PATCH', body:JSON.stringify({stage:'Rejected'}) }); else await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/applications/${encodeURIComponent(s.applicationId)}`, { method:'PATCH', body:JSON.stringify({status:'REJECTED',stage:'Rejected'}) }); s.round='Rejected'; s.result=null; } catch(error) { showToast(error.message); } }
+      const n = selectedIdx.size;
+      selectedIdx = new Set();
+      renderDetailModal();
+      showToast(`${n} student${n === 1 ? '' : 's'} removed`);
+    }
+
+    function openFinalize() {
+      const c = getJob();
+      const inStage = c.applicants.filter(s => s.round === activeTab && driveStudentMatchesFilters(s));
+      if (!inStage.some(s => s.result)) { showToast('Mark results first: import the CSV or use the Mark buttons'); return; }
+      finalizeOpen = true;
+      notifComposerOpen = false;
+      advanceRoundOpen = false;
+      renderDetailModal();
+    }
+    function closeFinalize() { finalizeOpen = false; renderDetailModal(); }
+
+    async function confirmFinalize() {
+      const c = getJob();
+      const stage = activeTab;
+      const next = nextStageOf(c, stage);
+      const group = c.applicants.filter(s => s.round === stage && driveStudentMatchesFilters(s));
+      const qualified = group.filter(s => s.result === 'Qualified');
+      const notQ = group.filter(s => s.result === 'Not qualified');
+
+      const msgQ = document.getElementById('fin_msgQ').value.trim();
+      const msgN = document.getElementById('fin_msgN').value.trim();
+      const sendQ = document.getElementById('fin_notifyQ').checked && qualified.length > 0;
+      const sendN = document.getElementById('fin_notifyN').checked && notQ.length > 0;
+      if ((sendQ && !msgQ) || (sendN && !msgN)) { showToast('Write a message for each group you are notifying'); return; }
+
+      const statusForNext = next === 'Selected' ? 'FINAL_SELECTED' : next === 'Round 1' ? 'ASSESSMENT_SELECTED' : 'INTERVIEW_SELECTED';
+      try {
+        const nextRound = /^Round (\d+)$/.exec(next || '');
+        if (qualified.length && nextRound) {
+          const date = document.getElementById('fin_roundDate')?.value;
+          if (!date) { showToast(`Choose a date for ${next} before finalizing`); return; }
+          const applicationIds = qualified.map(s => s.applicationId).filter(Boolean);
+          if (applicationIds.length) {
+            const scheduled = await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/round-schedule/${nextRound[1]}`, { method:'POST', body:JSON.stringify({ date, applicationIds }) });
+            c.roundSchedule = (c.roundSchedule || []).filter(item => Number(item.roundNumber) !== Number(nextRound[1]));
+            c.roundSchedule.push({ roundNumber:Number(nextRound[1]), scheduledAt:scheduled.scheduledAt, eventId:scheduled.eventId });
+          }
+        }
+        for (const s of qualified) await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/applications/${encodeURIComponent(s.applicationId)}`, {method:'PATCH',body:JSON.stringify({status:statusForNext,stage:next})});
+        for (const s of notQ) await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/applications/${encodeURIComponent(s.applicationId)}`, {method:'PATCH',body:JSON.stringify({status:'REJECTED',stage:'Rejected'})});
+        if (sendQ) await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/notifications`, {method:'POST',body:JSON.stringify({message:msgQ,applicationIds:qualified.map(s=>s.applicationId)})});
+        if (sendN) await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/notifications`, {method:'POST',body:JSON.stringify({message:msgN,applicationIds:notQ.map(s=>s.applicationId)})});
+      } catch(error) { showToast(error.message); await loadCompanies(); return; }
+      qualified.forEach(s => { s.round = next; s.result = null; });
+      notQ.forEach(s => { s.round = 'Rejected'; s.result = null; });
+
+      // --- Real backend integration point: POST /api/notifications/send { jobId, studentEnrollments: [...], message }
+      c.notifications = c.notifications || [];
+      if (sendQ) c.notifications.unshift({ message: msgQ, recipients: qualified.length, sentAt: Date.now() });
+      if (sendN) c.notifications.unshift({ message: msgN, recipients: notQ.length, sentAt: Date.now() });
+
+      finalizeOpen = false;
+      selectedIdx = new Set();
+      renderDetailModal();
+      renderCompanies();
+      showToast(`${stage} finalized: ${qualified.length} moved to ${next}, ${notQ.length} removed${sendQ || sendN ? ', students notified' : ''}`);
+    }
+
+    function notifyAllInTab() {
+      const c = getJob();
+      selectedIdx = new Set();
+      c.applicants.forEach((s, idx) => { if (studentInTab(s, activeTab) && driveStudentMatchesFilters(s)) selectedIdx.add(idx); });
+      if (selectedIdx.size === 0) { showToast(`No students in ${activeTab} match the current filters`); return; }
+      composerPrefill = activeTab === 'Registered' ? `${c.companyName} (${c.jobRole}) drive: ${fmtDate(c.examDate)} at ${c.driveTime}, ${c.driveVenue}. Mode: ${c.assessmentMode}. Please carry your college ID card.` : '';
+      notifComposerOpen = true;
+      finalizeOpen = false;
+      advanceRoundOpen = false;
+      renderDetailModal();
+    }
+
+    function openNotifComposer() {
+      if (selectedIdx.size === 0) { showToast('Select at least one student first'); return; }
+      notifComposerOpen = true;
+      finalizeOpen = false;
+      advanceRoundOpen = false;
+      renderDetailModal();
+    }
+
+    function closeNotifComposer() {
+      notifComposerOpen = false;
+      composerPrefill = '';
+      renderDetailModal();
+    }
+
+    async function sendNotificationToSelected() {
+      const c = getJob();
+      let message = document.getElementById('notifMessage').value.trim();
+      if (!message) { showToast('Write a message before sending'); return; }
+
+      // --- Real backend integration point ---
+      // await fetch('/api/notifications/send', { method: 'POST', headers: {'Content-Type':'application/json'},
+      //   body: JSON.stringify({ jobId: c.jobId, studentEnrollments: [...selectedIdx].map(i => c.applicants[i].enrollment), message }) });
+
+      c.notifications = c.notifications || [];
+      const selectedStudents = [...selectedIdx].map(i => c.applicants[i]).filter(student => student.linked !== false && student.applicationId);
+      const skippedUnlinked = selectedIdx.size - selectedStudents.length;
+      if (!selectedStudents.length) { showToast('The selected roster rows need linked student accounts before notification can be delivered'); return; }
+      const applicationIds = selectedStudents.map(student => student.applicationId);
+      let notifiedCount = 0;
+      try {
+        const activeRound = /^Round ([2-9]\d*)$/.exec(activeTab) || /^Round ([2-9]\d*)$/.exec(selectedRoundAdvance(c).stage || '');
+        if (activeRound) {
+          const roundLabel = `Round ${activeRound[1]}`;
+          const date = document.getElementById('notif_roundDate')?.value;
+          if (!date) { showToast(`Choose a date for ${roundLabel} before sending its notification`); return; }
+          const scheduled = await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/round-schedule/${activeRound[1]}`, { method:'POST', body:JSON.stringify({ date, applicationIds }) });
+          c.roundSchedule = (c.roundSchedule || []).filter(item => Number(item.roundNumber) !== Number(activeRound[1]));
+          c.roundSchedule.push({ roundNumber:Number(activeRound[1]), scheduledAt:scheduled.scheduledAt, eventId:scheduled.eventId });
+          message = `${message}\n${roundLabel} date: ${fmtDate(date)} at 9:00 AM India time. Check your calendar.`;
+        }
+        const result = await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/notifications`, { method:'POST', body:JSON.stringify({ message, applicationIds }) });
+        notifiedCount = result.notified;
+        c.notifications = c.notifications || [];
+        c.notifications.unshift({ message, recipients:result.notified, sentAt:Date.now() });
+      } catch(error) { showToast(error.message); return; }
+
+      const count = notifiedCount;
+      selectedIdx = new Set();
+      notifComposerOpen = false;
+      composerPrefill = '';
+      renderDetailModal();
+      showToast(`Notification sent to ${count} student${count === 1 ? '' : 's'}${skippedUnlinked ? `; ${skippedUnlinked} unlinked roster row${skippedUnlinked === 1 ? '' : 's'} skipped` : ''}`);
+    }
+
+    // ---- Edit job / drive details ----
+    const EMP_TYPES = ['Full-time', 'Internship', 'Internship + Full-time', 'Contract'];
+    const PPO_OPTIONS = ['Not applicable', 'Yes', 'No'];
+    const PAY_TYPES = ['Package', 'Stipend', 'Stipend + Package'];
+    const BRANCH_OPTIONS = ['All branches', 'CSE', 'IT', 'AIDS', 'AIML', 'EEE'];
+
+    function parseDriveTime(value) {
+      const match = String(value || '').trim().match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
+      if (!match) return { hour: '', minute: '', period: 'AM' };
+      let hour = Number(match[1]);
+      const minute = match[2];
+      const period = (match[3] || (hour >= 12 ? 'PM' : 'AM')).toUpperCase();
+      if (!match[3]) hour = hour % 12 || 12;
+      return { hour: String(hour), minute, period };
+    }
+    function formatDriveTime(value) {
+      const time = parseDriveTime(value);
+      return time.hour && time.minute ? `${Number(time.hour)}:${time.minute} ${time.period}` : String(value || '');
+    }
+    function driveTimeControls(prefix, value = '') {
+      const time = parseDriveTime(value);
+      const hours = Array.from({ length: 12 }, (_, index) => String(index + 1));
+      const minutes = Array.from({ length: 60 }, (_, index) => String(index).padStart(2, '0'));
+      return `<div class="time-inputs">
+        <select id="${prefix}_timeHour" aria-label="Drive time hour"><option value="">Hour</option>${hours.map(hour => `<option value="${hour}" ${hour === time.hour ? 'selected' : ''}>${hour}</option>`).join('')}</select>
+        <select id="${prefix}_timeMinute" aria-label="Drive time minute"><option value="">Minute</option>${minutes.map(minute => `<option value="${minute}" ${minute === time.minute ? 'selected' : ''}>${minute}</option>`).join('')}</select>
+        <select id="${prefix}_timePeriod" aria-label="AM or PM"><option value="AM" ${time.period === 'AM' ? 'selected' : ''}>AM</option><option value="PM" ${time.period === 'PM' ? 'selected' : ''}>PM</option></select>
+      </div>`;
+    }
+    function readDriveTime(prefix) {
+      const hour = document.getElementById(`${prefix}_timeHour`).value;
+      const minute = document.getElementById(`${prefix}_timeMinute`).value;
+      if (!hour || !minute) return '';
+      return `${Number(hour)}:${String(minute).padStart(2, '0')} ${document.getElementById(`${prefix}_timePeriod`).value}`;
+    }
+
+    function esc(v) {
+      return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function opts(list, current) {
+      return list.map(o => `<option value="${esc(o)}" ${o === current ? 'selected' : ''}>${esc(o)}</option>`).join('');
+    }
+
+    function openEditModal() {
+      const c = companies.find(j => j.jobId === currentDetailJobId);
+      const blank = v => (v === '—' || v === 'None') ? '' : v;
+      const editBranches = c.eligibleBranches && !BRANCH_OPTIONS.includes(c.eligibleBranches)
+        ? [c.eligibleBranches, ...BRANCH_OPTIONS]
+        : BRANCH_OPTIONS;
+      document.getElementById('editModalBody').innerHTML = `
+        <button class="modal-close" onclick="closeModal('editModalOverlay')">×</button>
+        <h2>Edit Job Details</h2>
+        <div class="modal-sub">${esc(c.jobId)} · ${esc(c.companyName)}. Change anything below; tick the box at the bottom to tell registered students.</div>
+
+        <form onsubmit="saveJobEdits(event)">
+          <div class="form-row">
+            <div><label>Company Name *</label><input type="text" id="e_companyName" required value="${esc(c.companyName)}"></div>
+            <div><label>Job Role *</label><input type="text" id="e_jobRole" required value="${esc(c.jobRole)}"></div>
+          </div>
+          <div class="form-row">
+            <div><label>Designation</label><input type="text" id="e_designation" value="${esc(c.designation)}"></div>
+            <div><label>Employment Type *</label><select id="e_employmentType">${opts(EMP_TYPES, c.employmentType)}</select></div>
+          </div>
+
+          <label>Job Description *</label>
+          <textarea id="e_desc" rows="3" required>${esc(c.descriptionText)}</textarea>
+
+          <div class="form-row">
+            <div><label>Compensation Type *</label><select id="e_payType" onchange="onEditPayTypeChange()">${opts(PAY_TYPES, c.payType || 'Package')}</select></div>
+            <div><label id="e_salaryLabel">Package / CTC *</label><input type="text" id="e_salary" required value="${esc(c.salary)}"></div>
+          </div>
+          <div id="e_stipendRow" style="display:none;">
+            <label>Stipend *</label>
+            <input type="text" id="e_stipend" value="${esc(c.stipend)}">
+          </div>
+
+          <div class="form-row">
+            <div><label>Location *</label><input type="text" id="e_location" required value="${esc(c.location)}"></div>
+            <div><label>Openings *</label><input type="number" id="e_openings" min="1" required value="${esc(c.openings)}"></div>
+          </div>
+          <div class="form-row">
+            <div><label>Duration</label><input type="text" id="e_duration" value="${esc(c.duration)}"></div>
+            <div><label>PPO</label><select id="e_ppo">${opts(PPO_OPTIONS, c.ppo || 'Not applicable')}</select></div>
+          </div>
+          <div class="form-row">
+            <div><label>Eligible Branches *</label><select id="e_branches" required><option value="">Select branch</option>${opts(editBranches, c.eligibleBranches)}</select></div>
+            <div><label>Eligible Batch *</label><input type="text" id="e_batch" required value="${esc(c.batch)}"></div>
+          </div>
+
+          <div class="form-row">
+            <div><label>Last Date to Apply *</label><input type="date" id="e_lastDate" required value="${esc(c.lastDateToApply)}"></div>
+            <div><label>Exam / Drive Date *</label><input type="date" id="e_examDate" required value="${esc(c.examDate)}"></div>
+          </div>
+          <div class="form-row">
+            <div><label>Drive Venue *</label><input type="text" id="e_venue" required value="${esc(c.driveVenue)}"></div>
+            <div><label>Drive Time (optional)</label>${driveTimeControls('e', c.driveTime)}</div>
+          </div>
+          <div class="form-row">
+            <div><label>Mode of Assessment *</label><select id="e_mode">${opts(['Online', 'Offline', 'Hybrid'], c.assessmentMode)}</select></div>
+            <div><label>Assessment Details</label><input type="text" id="e_assessDetails" value="${esc(blank(c.assessmentDetails))}"></div>
+          </div>
+          <div class="form-row">
+            <div><label>Bond Details</label><input type="text" id="e_bond" value="${esc(blank(c.bondDetails))}"></div>
+            <div><label>Number of Rounds (Round 1 is the registered roster) *</label><input type="number" id="e_totalRounds" min="2" max="20" required value="${esc(Math.max(2, c.totalRounds || 2))}"></div>
+          </div>
+          <div class="form-row">
+            <div><label>Application Form URL</label><input type="text" id="e_formUrl" value="${esc(c.formUrl)}"></div>
+            <div><label>Drive Status</label><select id="e_status">${opts(['Active', 'Closed'], c.status)}</select></div>
+          </div>
+
+          <div class="notify-box">
+            <label class="notify-check"><input type="checkbox" id="e_notify" checked style="width:18px; height:18px; accent-color:#022E4A;"> Notify ${c.applicants.length} registered student${c.applicants.length === 1 ? '' : 's'} about this change</label>
+            <div class="notify-hint">Only sent if the last date, exam date, time, venue, mode or status changed. Postponements are labelled automatically.</div>
+            <label style="margin-top:12px;">Extra note for students (optional)</label>
+            <input type="text" id="e_note" placeholder="e.g. Rescheduled due to a university holiday">
+          </div>
+
+          <button type="submit" class="submit-btn">Save Changes</button>
+        </form>
+      `;
+      onEditPayTypeChange();
+      document.getElementById('editModalOverlay').classList.add('open');
+    }
+
+    function onEditPayTypeChange() {
+      const type = document.getElementById('e_payType').value;
+      const stipend = document.getElementById('e_stipend');
+      document.getElementById('e_stipendRow').style.display = type === 'Stipend + Package' ? 'block' : 'none';
+      stipend.required = type === 'Stipend + Package';
+      document.getElementById('e_salaryLabel').textContent =
+        type === 'Stipend' ? 'Stipend *' : (type === 'Stipend + Package' ? 'Package (on conversion) *' : 'Package / CTC *');
+    }
+
+    async function saveJobEdits(e) {
+      e.preventDefault();
+      const c = companies.find(j => j.jobId === currentDetailJobId);
+      const val = id => document.getElementById(id).value.trim();
+      const timeHour = val('e_timeHour');
+      const timeMinute = val('e_timeMinute');
+      if ((timeHour && !timeMinute) || (!timeHour && timeMinute)) { showToast('Enter both the drive time hour and minute, or leave both blank'); return; }
+
+      const newRounds = Math.max(2, Math.min(20, parseInt(val('e_totalRounds'), 10) || 2));
+      const maxUsed = Math.max(0, ...c.applicants.map(s => {
+        const m = /^Round (\d+)$/.exec(s.round);
+        return m ? parseInt(m[1], 10) : 0;
+      }));
+      if (newRounds < maxUsed) {
+        showToast(`Can't reduce rounds below ${maxUsed}: some students are already in Round ${maxUsed}`);
+        return;
+      }
+
+      const old = { lastDateToApply: c.lastDateToApply, examDate: c.examDate, driveTime: c.driveTime,
+                    driveVenue: c.driveVenue, assessmentMode: c.assessmentMode, status: c.status };
+
+      Object.assign(c, {
+        companyName: val('e_companyName'),
+        jobRole: val('e_jobRole'),
+        designation: val('e_designation'),
+        employmentType: val('e_employmentType'),
+        descriptionText: val('e_desc'),
+        payType: val('e_payType'),
+        salary: val('e_salary'),
+        stipend: val('e_payType') === 'Stipend + Package' ? val('e_stipend') : '',
+        location: val('e_location'),
+        openings: parseInt(val('e_openings'), 10) || 0,
+        duration: val('e_duration'),
+        ppo: val('e_ppo'),
+        eligibleBranches: val('e_branches'),
+        batch: val('e_batch'),
+        lastDateToApply: val('e_lastDate'),
+        examDate: val('e_examDate'),
+        driveVenue: val('e_venue'),
+        driveTime: readDriveTime('e'),
+        assessmentMode: val('e_mode'),
+        assessmentDetails: val('e_assessDetails') || '—',
+        bondDetails: val('e_bond') || 'None',
+        totalRounds: newRounds,
+        formUrl: val('e_formUrl'),
+        status: val('e_status')
+      });
+
+      try { await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}`, { method:'PATCH', body:JSON.stringify({ companyName:c.companyName, jobRole:c.jobRole, designation:c.designation, employmentType:c.employmentType, description:c.descriptionText, payType:c.payType, salary:c.salary, stipend:c.stipend, location:c.location, openings:c.openings, duration:c.duration, ppo:c.ppo, eligibleBranches:c.eligibleBranches, eligibleBatch:c.batch, lastDateToApply:c.lastDateToApply, examDate:c.examDate, driveVenue:c.driveVenue, driveTime:c.driveTime, assessmentMode:c.assessmentMode, assessmentDetails:c.assessmentDetails, bondDetails:c.bondDetails, totalRounds:c.totalRounds, formUrl:c.formUrl, status:c.status }) }); }
+      catch(error) { showToast(error.message); await loadCompanies(); return; }
+
+      // Work out what students need to hear about
+      const changes = [];
+      if (old.examDate !== c.examDate) {
+        const dir = new Date(c.examDate) > new Date(old.examDate) ? 'postponed' : 'preponed';
+        changes.push(`Exam/drive date ${dir}: ${fmtDate(old.examDate)} ? ${fmtDate(c.examDate)}`);
+      }
+      if (old.lastDateToApply !== c.lastDateToApply) changes.push(`Last date to apply: ${fmtDate(old.lastDateToApply)} ? ${fmtDate(c.lastDateToApply)}`);
+      if (old.driveTime !== c.driveTime) changes.push(`Time: ${old.driveTime} ? ${c.driveTime}`);
+      if (old.driveVenue !== c.driveVenue) changes.push(`Venue: ${old.driveVenue} ? ${c.driveVenue}`);
+      if (old.assessmentMode !== c.assessmentMode) changes.push(`Mode: ${old.assessmentMode} ? ${c.assessmentMode}`);
+      if (old.status !== c.status) changes.push(c.status === 'Closed' ? 'Applications are now closed' : 'Applications are open again');
+
+      const note = val('e_note');
+      const notify = document.getElementById('e_notify').checked;
+      let sent = false;
+
+      if (notify && changes.length > 0) {
+        const message = `${c.companyName} drive update: ${changes.join('; ')}.${note ? ' ' + note : ''}`;
+        try { const result = await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/notifications`, {method:'POST',body:JSON.stringify({message})}); c.notifications.unshift({message,recipients:result.notified,sentAt:Date.now()}); }
+        catch(error) { showToast(error.message); }
+        sent = true;
+      }
+
+      closeModal('editModalOverlay');
+      renderCompanies();
+      renderDetailModal();
+      showToast(sent ? `Changes saved: ${c.applicants.length} registered students notified` : 'Changes saved');
+    }
+
+    async function updateDates() {
+      const c = companies.find(j => j.jobId === currentDetailJobId);
+      const newLast = document.getElementById('edit_lastDate').value;
+      const newExam = document.getElementById('edit_examDate').value;
+      if (!newLast || !newExam) { showToast('Both dates are required'); return; }
+      if (newLast === c.lastDateToApply && newExam === c.examDate) { showToast('No date changes to save'); return; }
+
+      const changes = [];
+      if (newExam !== c.examDate) {
+        const dir = new Date(newExam) > new Date(c.examDate) ? 'postponed' : 'preponed';
+        changes.push(`Exam/drive date ${dir}: ${fmtDate(c.examDate)} ? ${fmtDate(newExam)}`);
+      }
+      if (newLast !== c.lastDateToApply) changes.push(`Last date to apply: ${fmtDate(c.lastDateToApply)} ? ${fmtDate(newLast)}`);
+
+      c.lastDateToApply = newLast;
+      c.examDate = newExam;
+      try { await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}`, {method:'PATCH',body:JSON.stringify({lastDateToApply:newLast,examDate:newExam})}); }
+      catch(error) { showToast(error.message); await loadCompanies(); return; }
+
+      const note = document.getElementById('edit_dateNote').value.trim();
+      let sent = false;
+      if (document.getElementById('edit_dateNotify').checked) {
+        const message = `${c.companyName} drive update: ${changes.join('; ')}.${note ? ' ' + note : ''}`;
+        try { const result = await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}/notifications`, {method:'POST',body:JSON.stringify({message})}); c.notifications.unshift({message,recipients:result.notified,sentAt:Date.now()}); }
+        catch(error) { showToast(error.message); }
+        sent = true;
+      }
+      renderCompanies();
+      renderDetailModal();
+      showToast(sent ? `Dates updated: ${c.applicants.length} registered students notified` : 'Dates updated (no notification sent)');
+    }
+
+    async function toggleJobStatus() {
+      const c = companies.find(j => j.jobId === currentDetailJobId);
+      if (!c) return;
+      const closing = c.status === 'Active';
+      pendingDriveStatusChange = { jobId:c.jobId, closing };
+      document.getElementById('driveStatusConfirmTitle').textContent = closing ? 'Close applications?' : 'Reopen applications?';
+      document.getElementById('driveStatusConfirmMessage').textContent = closing
+        ? `Students will no longer be able to apply to ${c.companyName}. You can reopen applications later.`
+        : `Students will be able to apply to ${c.companyName} again.`;
+      const button = document.getElementById('driveStatusConfirmButton');
+      button.textContent = closing ? 'Close applications' : 'Reopen applications';
+      button.style.background = closing ? '#b42318' : '#022E4A';
+      document.getElementById('driveStatusConfirmOverlay').classList.add('open');
+    }
+
+    async function confirmToggleJobStatus() {
+      if (!pendingDriveStatusChange) return;
+      const { jobId, closing } = pendingDriveStatusChange;
+      const c = companies.find(j => j.jobId === jobId);
+      if (!c) return;
+      const button = document.getElementById('driveStatusConfirmButton');
+      button.disabled = true;
+      try {
+        await adminRequest(`/placement-drives/${encodeURIComponent(c.jobId)}`, {method:'PATCH',body:JSON.stringify({status:closing?'Closed':'Active'})});
+        c.status = closing ? 'Closed' : 'Active';
+        c.updatedAt = new Date().toISOString();
+      } catch(error) { showToast(error.message); return; }
+      finally { button.disabled = false; }
+      pendingDriveStatusChange = null;
+      closeModal('driveStatusConfirmOverlay');
+      renderCompanies();
+      renderDetailModal();
+      renderAdminDeadlineAlerts();
+      showToast(`${c.companyName} is now ${c.status}`);
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast-card';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3500);
+    }
+
+    function handleLogout() { localStorage.removeItem(ADMIN_TOKEN_KEY); window.location.replace('/login?next=%2Fadmin.html'); }
+
+    window.addEventListener('focus', () => { if (document.visibilityState === 'visible') loadCompanies(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadCompanies(); });
+    if (localStorage.getItem(ADMIN_TOKEN_KEY)) {
+      loadCompanies();
+      loadQuestionQueue();
+      window.setInterval(() => {
+        if (document.visibilityState === 'visible') loadQuestionQueue();
+      }, 30000);
+    }
+    else window.location.replace('/login?next=%2Fadmin.html');
+  </script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: oncampus-demo
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --prefix server && npm ci --prefix client && npm run build --prefix client
+    startCommand: npm start --prefix server
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: development
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        fromService:
+          name: oncampus-demo
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: PHONE_OTP_MODE
+        value: auto
+      - key: ENABLE_SCHEDULER
+        value: "true"

@@ -1,0 +1,115 @@
+.oc-login { min-height: 100vh; display: grid; grid-template-columns: 1.05fr 1fr; }
+
+.oc-login__pitch {
+  background: var(--midnight-custard); color: var(--white);
+  padding: var(--space-8) var(--space-7);
+  display: flex; flex-direction: column; justify-content: center; gap: var(--space-5);
+}
+.oc-login__pitch h1 { font-size: clamp(2rem, 1.4rem + 2.2vw, 3.1rem); max-width: 16ch; }
+.oc-login__pitch p { color: rgba(255, 255, 255, 0.74); max-width: 46ch; margin: 0; }
+
+.oc-login__panel { display: grid; place-items: center; padding: var(--space-6); }
+.oc-login__form {
+  width: min(400px, 100%);
+  background: var(--surface-card); border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-raised);
+  padding: var(--space-6);
+}
+.oc-login__sub { color: var(--ink-on-oat); font-size: 0.9rem; margin-bottom: var(--space-5); }
+.oc-login__form label {
+  display: block; font-size: 0.8rem; font-weight: 600;
+  color: var(--ink-secondary); margin-bottom: 5px;
+}
+.oc-login__form input {
+  width: 100%; padding: 11px var(--space-3); margin-bottom: var(--space-4);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  font: inherit; color: var(--ink-primary); background: var(--white);
+}
+.oc-login__form input:focus { outline: 2px solid var(--blue-reverie); outline-offset: 0; border-color: transparent; }
+.oc-login__submit { width: 100%; justify-content: center; margin-top: var(--space-2); }
+.oc-login__error { color: var(--mulberry-kiss); font-weight: 500; font-size: 0.875rem; margin-bottom: var(--space-3); }
+.oc-login__hint {
+  margin: var(--space-5) 0 0; padding-top: var(--space-4);
+  border-top: 1px solid var(--border-hairline);
+  font-size: 0.78rem; color: var(--ink-muted);
+}
+
+@media (max-width: 860px) {
+  .oc-login { grid-template-columns: 1fr; }
+  .oc-login__pitch { padding: var(--space-6) var(--space-5); gap: var(--space-4); }
+  .oc-login__pitch h1 { font-size: 1.75rem; }
+  .oc-login__pitch p { font-size: 0.925rem; }
+}
+
+.oc-login__switch { margin: var(--space-4) 0 0; text-align: center; font-size: 0.86rem; color: var(--ink-on-oat); }
+.oc-login__switch button {
+  background: none; border: 0; padding: 0; color: var(--mulberry-kiss); font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+
+.oc-login {
+  width: min(960px, calc(100% - 40px)); min-height: 570px; margin: auto; overflow: hidden;
+  border: 1px solid #e6e8eb; border-radius: 22px; background: var(--white);
+  box-shadow: 0 22px 70px #172a3a20;
+}
+.oc-login--student { --login-accent: #c53b4b; --login-accent-dark: #962737; --login-wash: #fff0f1; }
+.oc-login--admin { --login-accent: #2877c7; --login-accent-dark: #195a9d; --login-wash: #edf5ff; }
+.oc-login__pitch {
+  min-height: 570px; background: linear-gradient(145deg, #421b2a 0%, #a53043 100%);
+  transition: background 450ms ease;
+}
+.oc-login--admin .oc-login__pitch { background: linear-gradient(145deg, #092f50 0%, #145e91 100%); }
+.oc-login--student .oc-login__panel { order: -1; }
+.oc-login--student .oc-login__pitch { order: 1; }
+.oc-login__panel { padding: 42px; }
+.oc-login__form { border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+.oc-login__form { transition: border-color 300ms ease, box-shadow 300ms ease; }
+.oc-login__role-switch {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  padding: 4px; margin: 0 0 var(--space-5); border-radius: 999px; background: #f0f2f5;
+}
+.oc-login__role-switch button {
+  position: relative; z-index: 1; min-height: 42px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--ink-secondary); font: inherit; font-weight: 650; cursor: pointer;
+  transition: color 220ms ease;
+}
+.oc-login__role-switch button.is-active { color: white; }
+.oc-login__role-thumb {
+  position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 6px);
+  border-radius: 999px; background: var(--login-accent); box-shadow: 0 3px 9px #152b4430;
+  transition: transform 320ms cubic-bezier(.2,.8,.2,1), background 220ms ease;
+}
+.oc-login__role-thumb--admin { transform: translateX(calc(100% + 4px)); }
+.oc-login__heading { animation: login-heading-in 240ms ease both; }
+.oc-login__eyebrow { display: block; margin-bottom: 5px; color: var(--login-accent); font-size: .69rem; font-weight: 750; letter-spacing: .13em; }
+.oc-login__heading h2 { margin: 0; }
+.oc-login__form input:focus { outline-color: var(--login-accent); }
+.oc-login__password-wrap { position: relative; }
+.oc-login__password-wrap input { padding-right: 64px; }
+.oc-login__password-toggle {
+  position: absolute; top: 0; right: 8px; height: 42px; padding: 0 8px;
+  border: 0; background: transparent; color: var(--login-accent); font: inherit;
+  font-size: .8rem; font-weight: 700; cursor: pointer;
+}
+.oc-login__submit { background: var(--login-accent); }
+.oc-login__submit:hover { background: var(--login-accent-dark); }
+.oc-login__switch button { color: var(--login-accent); }
+.oc-login__otp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-bottom: var(--space-4); }
+.oc-login__otp-row input { min-width: 0; margin: 0; }
+.oc-login__otp-button {
+  padding: 0 12px; border: 1px solid var(--login-accent); border-radius: var(--radius-md);
+  background: var(--login-wash); color: var(--login-accent-dark); font: inherit; font-size: .83rem;
+  font-weight: 650; white-space: nowrap; cursor: pointer;
+}
+.oc-login__otp-button:disabled { opacity: .6; cursor: wait; }
+.oc-login__otp-message { margin: -8px 0 var(--space-3); color: #24764b; font-size: .82rem; }
+@keyframes login-heading-in { from { opacity: .45; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .oc-login__role-thumb, .oc-login__role-switch button, .oc-login__pitch, .oc-login__form { transition: none; }
+  .oc-login__heading { animation: none; }
+}
+@media (max-width: 860px) {
+  .oc-login { width: 100%; min-height: 100vh; margin: 0; border: 0; border-radius: 0; }
+  .oc-login__pitch { order: 0 !important; min-height: auto; }
+  .oc-login__panel { order: 1 !important; padding: var(--space-6); }
+}

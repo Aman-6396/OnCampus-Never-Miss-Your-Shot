@@ -1,0 +1,41 @@
+{
+  "name": "oncampus-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
+    "seed": "node src/seed/seed.js",
+    "admin:setup": "node src/seed/setup-admin.js",
+    "email:test": "node src/seed/test-email.js",
+    "verify": "node src/seed/verify.js",
+    "e2e": "node src/seed/e2e.js",
+    "test:google": "node src/seed/google-sync-test.js",
+    "migrate:legacy": "node src/seed/migrate-legacy.js",
+    "test:migration": "node src/seed/migration-test.js",
+    "test": "npm run verify && npm run test:google && npm run test:migration && npm run e2e",
+    "admin": "node src/seed/simulate-admin.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "googleapis": "^190.0.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.6.0",
+    "morgan": "^1.10.0",
+    "multer": "^2.4.0",
+    "node-cron": "^4.6.0",
+    "nodemailer": "^10.5.0",
+    "pdf-parse": "^2.4.5",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

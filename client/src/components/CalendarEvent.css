@@ -1,0 +1,16 @@
+.oc-chip-event {
+  display: flex; align-items: baseline; gap: 6px; width: 100%;
+  padding: 4px 7px; border: 0; border-left: 3px solid;
+  border-radius: 5px; text-align: left; font-size: 0.74rem; line-height: 1.35;
+  transition: filter 120ms ease;
+}
+.oc-chip-event:hover { filter: brightness(0.95); }
+.oc-chip-event--critical { background: var(--accent-critical-soft); border-color: var(--mulberry-kiss); color: var(--mulberry-kiss); }
+.oc-chip-event--info { background: var(--accent-info-soft); border-color: var(--blue-reverie); color: #2F5570; }
+.oc-chip-event--phase-closed { background: #f5e6e9; border-color: var(--mulberry-kiss); color: var(--mulberry-kiss); }
+.oc-chip-event--phase-upcoming { background: #f0ebf7; border-color: #6f5a91; color: #584474; }
+.oc-chip-event--phase-ongoing { background: #e8f3eb; border-color: #357a54; color: #286342; }
+.oc-chip-event--cancelled { opacity: 0.5; text-decoration: line-through; }
+
+.oc-chip-event__time { font-weight: 700; font-variant-numeric: tabular-nums; flex: none; }
+.oc-chip-event__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }

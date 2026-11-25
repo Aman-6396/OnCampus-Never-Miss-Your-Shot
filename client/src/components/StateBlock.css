@@ -1,0 +1,13 @@
+.oc-state { padding: var(--space-5) 0; }
+.oc-state__row { height: 68px; margin-bottom: var(--space-3); }
+
+.oc-state--empty, .oc-state--error {
+  background: var(--surface-card);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-7) var(--space-5);
+  text-align: center;
+}
+.oc-state--error { border-style: solid; border-color: var(--accent-critical); }
+.oc-state__title { font-family: var(--font-display); font-size: 1.15rem; }
+.oc-state__message { color: var(--ink-on-oat); margin: var(--space-2) auto var(--space-4); max-width: 46ch; }

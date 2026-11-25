@@ -1,0 +1,9 @@
+.oc-companies__bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.oc-companies__industries { display: flex; flex-wrap: wrap; gap: 6px; }
+.oc-companies__grid {
+  display: grid; gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+}

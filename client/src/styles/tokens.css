@@ -1,0 +1,158 @@
+/* OnCampus design tokens.
+   Components must never hard-code a hex value — reference these instead. */
+:root {
+  /* Brand palette, exactly as specified */
+  --oat-silk: #E2D8CB;
+  --mulberry-kiss: #56061D;
+  --blue-reverie: #507593;
+  --midnight-custard: #022E4A;
+  --white: #FFFFFF;
+
+  /* Derived surfaces */
+  --surface-page: var(--oat-silk);
+  --surface-card: var(--white);
+  --surface-sunken: #EDE6DC;
+  --surface-nav: var(--midnight-custard);
+  --surface-nav-hover: #0A3F60;
+
+  /* Ink */
+  --ink-primary: var(--midnight-custard);
+  --ink-secondary: #3E5D74;
+  --ink-muted: #7A8A97;
+  --ink-inverse: var(--white);
+  --ink-on-oat: #4A4036;
+
+  /* Semantics: mulberry = high stakes, blue = informational */
+  --accent-critical: var(--mulberry-kiss);
+  --accent-critical-soft: #F6E7EB;
+  --accent-info: var(--blue-reverie);
+  --accent-info-soft: #E8EFF4;
+
+  --border-hairline: rgba(2, 46, 74, 0.10);
+  --border-strong: rgba(2, 46, 74, 0.22);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --shadow-raised: 0 1px 2px rgba(2, 46, 74, 0.06), 0 8px 24px -12px rgba(2, 46, 74, 0.28);
+  --shadow-overlay: 0 24px 60px -18px rgba(2, 46, 74, 0.45);
+
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+
+  --sidebar-w: 284px;
+  --topbar-h: 68px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--surface-page);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); }
+h2 { font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.6rem); }
+h3 { font-size: 1.05rem; font-family: var(--font-ui); font-weight: 600; }
+p  { margin: 0 0 var(--space-3); max-width: 72ch; }
+a  { color: inherit; }
+
+button { font: inherit; cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--mulberry-kiss);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---- shared primitives ------------------------------------------------ */
+.oc-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+}
+
+.oc-btn {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: 10px 18px; border-radius: var(--radius-pill);
+  border: 1px solid transparent; font-weight: 600; font-size: 0.9rem;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.oc-btn--primary { background: var(--mulberry-kiss); color: var(--white); }
+.oc-btn--primary:hover { background: #6E0A27; }
+.oc-btn--secondary { background: var(--midnight-custard); color: var(--white); }
+.oc-btn--secondary:hover { background: var(--surface-nav-hover); }
+.oc-btn--ghost { background: transparent; color: var(--ink-primary); border-color: var(--border-strong); }
+.oc-btn--ghost:hover { background: var(--surface-sunken); }
+.oc-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.oc-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: var(--radius-pill);
+  font-size: 0.75rem; font-weight: 600;
+  background: var(--surface-sunken); color: var(--ink-secondary);
+}
+.oc-tag--critical { background: var(--accent-critical-soft); color: var(--accent-critical); }
+.oc-tag--info { background: var(--accent-info-soft); color: #2F5570; }
+
+/* Filter / toggle chip — used by Calendar, Notifications, Companies, Drives and the question bank */
+.oc-chip {
+  padding: 6px 13px; border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline); background: var(--surface-sunken);
+  color: var(--ink-secondary); font-size: 0.82rem; font-weight: 500;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.oc-chip:hover { border-color: var(--blue-reverie); }
+.oc-chip--on { background: var(--midnight-custard); border-color: var(--midnight-custard); color: var(--white); }
+
+/* Inline status banner */
+.oc-banner {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: 11px var(--space-4); border-radius: var(--radius-md);
+  margin-bottom: var(--space-4); font-size: 0.9rem; font-weight: 500;
+}
+.oc-banner--ok { background: var(--accent-info-soft); color: #2F5570; }
+.oc-banner--working { background: var(--surface-sunken); color: var(--ink-secondary); }
+.oc-banner--error { background: var(--accent-critical-soft); color: var(--mulberry-kiss); }
+.oc-banner button {
+  margin-left: auto; border: 0; background: transparent; color: inherit;
+  font-weight: 600; font-size: 0.8rem; text-decoration: underline; text-underline-offset: 2px;
+}
+
+.oc-page { padding: var(--space-6) var(--space-6) var(--space-8); max-width: 1180px; }
+.oc-page__lede { color: var(--ink-on-oat); max-width: 62ch; margin-top: var(--space-2); }
+.oc-page__head { margin-bottom: var(--space-6); }
+
+.oc-skeleton {
+  background: linear-gradient(90deg, var(--surface-sunken) 25%, #F3EDE5 50%, var(--surface-sunken) 75%);
+  background-size: 200% 100%; animation: oc-shimmer 1.3s linear infinite;
+  border-radius: var(--radius-md);
+}
+@keyframes oc-shimmer { to { background-position: -200% 0; } }
+
+.oc-visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .oc-page { padding: var(--space-5) var(--space-4) var(--space-8); }
+}

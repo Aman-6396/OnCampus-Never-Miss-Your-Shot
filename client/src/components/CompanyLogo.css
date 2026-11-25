@@ -1,0 +1,11 @@
+.oc-logo {
+  display: inline-grid; place-items: center; flex: none;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+.oc-logo img { width: 78%; height: 78%; object-fit: contain; }
+.oc-logo--mono {
+  background: var(--midnight-custard); color: var(--white);
+  font-family: var(--font-display); font-weight: 600; letter-spacing: 0.02em;
+}

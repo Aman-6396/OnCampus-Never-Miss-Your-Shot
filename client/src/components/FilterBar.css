@@ -1,0 +1,18 @@
+.oc-filters {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4);
+  padding: var(--space-4); margin-bottom: var(--space-5);
+  background: var(--surface-card); border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+}
+.oc-filters__group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.oc-filters__group legend {
+  padding: 0 0 6px; font-size: 0.78rem; font-weight: 600; color: var(--ink-muted);
+}
+.oc-filters__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+
+.oc-filters__reset {
+  margin-left: auto; background: transparent; border: 0;
+  color: var(--mulberry-kiss); font-weight: 600; font-size: 0.84rem; padding: 6px 0;
+  text-decoration: underline; text-underline-offset: 3px;
+}

@@ -1,0 +1,49 @@
+/* Shared modal chrome — loaded globally from main.jsx so ANY modal renders
+   correctly on ANY page. These rules used to live in EventModal.css, which only
+   loads with the Calendar chunk, leaving other pages' modals unstyled. */
+.oc-modal__backdrop {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(2, 46, 74, 0.42);
+  display: grid; place-items: center; padding: var(--space-4);
+  overflow-y: auto;
+}
+.oc-modal {
+  position: relative; width: min(620px, 100%);
+  background: var(--surface-card); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-overlay); overflow: hidden;
+  max-height: calc(100vh - 2 * var(--space-4)); display: flex; flex-direction: column;
+}
+.oc-modal > form { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.oc-modal__close {
+  position: absolute; top: 14px; right: 14px; z-index: 2;
+  width: 32px; height: 32px; display: grid; place-items: center;
+  border: 0; border-radius: var(--radius-pill);
+  background: rgba(255,255,255,0.85); color: var(--ink-primary);
+}
+.oc-modal__close:hover { background: var(--white); }
+
+.oc-modal__head {
+  display: flex; gap: var(--space-4); align-items: flex-start;
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  border-top: 5px solid var(--blue-reverie);
+  background: var(--accent-info-soft);
+}
+.oc-modal__head--critical { border-top-color: var(--mulberry-kiss); background: var(--accent-critical-soft); }
+.oc-modal__company { margin: 0 0 2px; font-size: 0.82rem; font-weight: 600; color: var(--ink-secondary); }
+.oc-modal__head h2 { margin-bottom: var(--space-3); padding-right: var(--space-6); }
+.oc-modal__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.oc-modal__tags .oc-tag { background: rgba(255,255,255,0.7); }
+
+.oc-modal__body { padding: var(--space-5); overflow-y: auto; min-height: 0; }
+
+.oc-modal__foot {
+  display: flex; flex-wrap: wrap; gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--border-hairline); background: var(--surface-card);
+}
+
+@media (max-width: 560px) {
+  .oc-modal__backdrop { padding: 0; align-items: flex-end; }
+  .oc-modal { border-radius: var(--radius-lg) var(--radius-lg) 0 0; max-height: 92vh; }
+  .oc-modal__foot .oc-btn { flex: 1 1 100%; justify-content: center; }
+}

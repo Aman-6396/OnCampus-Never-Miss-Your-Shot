@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Uploaded student files and PDFs
+server/uploads/
+
+# Logs
+*.log
+
+# Mac system files
+.DS_Store
+
+

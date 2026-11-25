@@ -1,0 +1,26 @@
+.oc-repeat { display: grid; gap: var(--space-3); }
+.oc-repeat__empty { margin: 0; color: var(--ink-muted); font-size: 0.88rem; }
+.oc-repeat__row {
+  display: flex; gap: var(--space-3); align-items: flex-start;
+  background: var(--surface-sunken); border-radius: var(--radius-md); padding: var(--space-4);
+}
+.oc-repeat__fields {
+  flex: 1; min-width: 0; display: grid; gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+.oc-repeat__fields label { display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; font-weight: 600; color: var(--ink-secondary); }
+.oc-repeat__wide { grid-column: 1 / -1; }
+.oc-repeat__fields input, .oc-repeat__fields textarea {
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  padding: 9px var(--space-3); font: inherit; color: var(--ink-primary); background: var(--white);
+}
+.oc-repeat__fields input:disabled, .oc-repeat__fields textarea:disabled {
+  background: transparent; border-color: transparent; padding-left: 0; color: var(--ink-primary);
+}
+.oc-repeat__fields input:focus, .oc-repeat__fields textarea:focus { outline: 2px solid var(--blue-reverie); outline-offset: 0; border-color: transparent; }
+.oc-repeat__remove {
+  flex: none; background: transparent; border: 0; color: var(--mulberry-kiss);
+  font-weight: 600; font-size: 0.82rem; padding: 6px 4px; text-decoration: underline; text-underline-offset: 3px;
+}
+.oc-repeat__add { align-self: flex-start; }
+@media (max-width: 560px) { .oc-repeat__row { flex-direction: column; } }
