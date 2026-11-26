@@ -5,6 +5,9 @@ const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    // Set for accounts created through the email-OTP registration flow.
+    // Existing accounts remain valid and are not forced to verify again.
+    emailVerifiedAt: { type: Date },
     // Verified contact used during student registration (Twilio Verify).
     mobileNumber: { type: String, trim: true, unique: true, sparse: true },
     mobileVerifiedAt: { type: Date },
