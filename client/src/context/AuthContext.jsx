@@ -23,11 +23,22 @@ export function AuthProvider({ children }) {
     return u;
   }, []);
 
-  const signUp = useCallback(async (name, email, password) => {
-  const u = await authApi.register(name, email, password);
-  setUser(u);
-  return u;
-}, []);
+  const requestSignUpOtp = useCallback(
+    (name, email, password, enrollmentNumber) =>
+      authApi.requestRegistrationOtp(name, email, password, enrollmentNumber),
+    [],
+  );
+
+  const resendSignUpOtp = useCallback(
+    (email) => authApi.resendRegistrationOtp(email),
+    [],
+  );
+
+  const signUp = useCallback(async (email, otp) => {
+    const u = await authApi.register(email, otp);
+    setUser(u);
+    return u;
+  }, []);
 
   const signOut = useCallback(() => {
     authApi.logout();
@@ -35,7 +46,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, loading, signIn, signUp, requestSignUpOtp, resendSignUpOtp, signOut }}>
       {children}
     </AuthContext.Provider>
   );

@@ -10,6 +10,8 @@ oncampus/
 └── README.md
 ```
 
+Live site: [OnCampus](https://oncampus-demo.onrender.com)
+
 ## 1. Run it locally
 
 Requires Node 18+ and MongoDB 6+.
@@ -128,27 +130,14 @@ npm run migrate:legacy -- --legacy-uri=mongodb://host:27017/studentDB --apply
 
 Idempotent, non-destructive, hashes plaintext passwords, and writes inline base64 resumes to disk.
 
-## 7. What has and has not been verified
-
-* **Verified:** Automated suites in §5 against live MongoDB and Express instances.
-* **Not verified:**
-  * Live Google OAuth round-trip and real event creation in Google Calendar with your credentials (§3).
-  * End-to-end browser push delivery with active VAPID keys.
-  * Parsing edge cases on real college PDFs (scanned image-only PDFs require OCR).
-  * Multi-instance production deployment with HTTPS and shared file storage.
-* **Known limitations:**
-  * Admin actions use provisional endpoints (`/api/placement-drives`, `/api/admin/eligibility/*`) and CLI scripts.
-  * External company application links open outside the portal; `REJECTED` students lose downstream company events.
-  * Resumes and the `node-cron` scheduler run locally on a single server instance.
-
-## 8. Security notes
+## 7. Security notes
 
 * Identity always comes from `req.user._id` via a verified JWT; no endpoint accepts a student ID or email for private data.
 * Passwords use `bcrypt` hashing; `passwordHash` and Google refresh tokens are `select: false` and never serialised.
 * Registration only creates `role: 'student'`; login/registration are rate-limited per IP, and JSON operator injections return `400`.
 * Submitted questions default to `PENDING` until approved; resumes stream only to their owner without exposing file paths.
 
-## 9. Design
+## 8. Design
 
 | Token | Hex | Role |
 | :--- | :--- | :--- |
@@ -160,7 +149,7 @@ Idempotent, non-destructive, hashes plaintext passwords, and writes inline base6
 
 Uses **Fraunces** for headings and **Public Sans** for UI text, with shared tokens in `client/src/styles/tokens.css`.
 
-## 10. Integration points for the Admin team
+## 9. Integration points for the Admin team
 
 Import `audienceSyncService.js` to fan event changes out to reminders, push, and Google Calendar in one call:
 
@@ -180,7 +169,7 @@ await onEventCancelled(event);      // Drive cancelled -> removes events
 
 Call `notifyStatusChange(application)` from `notificationService.js` on application status updates. Full contracts are in `ARCHITECTURE.md`.
 
-## 11. Git workflow
+## 10. Git workflow
 
 * Single repository with short-lived branches off `develop`.
 * Shared files (`server/src/models/`, `middleware/auth.js`, `client/src/styles/`, `client/src/components/`) require a PR tagging module owners.
