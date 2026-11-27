@@ -121,15 +121,6 @@ The React/MERN project (JWT auth, eligibility, notifications, Google sync) serve
 | `Job.js` | Normalised into `PlacementDrive` linked to `Company` with generated `PlacementEvent` rows |
 | Static calendar & question bank | Kept in the dynamic React calendar and moderated question bank |
 
-### Migrating existing data
-```bash
-cd server
-npm run migrate:legacy                                                        # Dry-run report only
-npm run migrate:legacy -- --legacy-uri=mongodb://host:27017/studentDB --apply
-```
-
-Idempotent, non-destructive, hashes plaintext passwords, and writes inline base64 resumes to disk.
-
 ## 7. Security notes
 
 * Identity always comes from `req.user._id` via a verified JWT; no endpoint accepts a student ID or email for private data.
